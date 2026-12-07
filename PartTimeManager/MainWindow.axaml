@@ -1,9 +1,69 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="PartTimeManager.MainWindow"
-        Title="PartTimeManager">
-    Welcome to Avalonia!
+        Title="PartTimeManager - Đăng nhập"
+        Width="650"
+        Height="420"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F5F5"
+        FontFamily="Segoe UI">
+
+    <Grid RowDefinitions="100,*"
+          Margin="30">
+
+        <TextBlock Grid.Row="0"
+                   Text="PARTTIME MANAGER"
+                   FontSize="24"
+                   FontWeight="Bold"
+                   Foreground="#24568C"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"/>
+
+        <StackPanel Grid.Row="1"
+                    Width="350"
+                    Spacing="10"
+                    HorizontalAlignment="Center">
+
+            <TextBlock Text="Tài Khoản"/>
+
+            <TextBox x:Name="txtUsername"
+                     Height="35"
+                     Watermark="Nhập tên đăng nhập"/>
+
+            <TextBlock Text="Mật khẩu"/>
+
+            <TextBox x:Name="txtPassword"
+                     Height="35"
+                     PasswordChar="*"
+                     Watermark="Nhập mật khẩu"/>
+
+            <CheckBox x:Name="chkShowPassword"
+                      Content="Hiện mật khẩu"/>
+
+            <Grid ColumnDefinitions="*,*"
+                  ColumnSpacing="10">
+
+                <Button Grid.Column="0"
+                        x:Name="btnLogin"
+                        Content="Đăng nhập"
+                        Height="35"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Background="#24568C"
+                        Foreground="White"/>
+
+                <Button Grid.Column="1"
+                        x:Name="btnExit"
+                        Content="Thoát"
+                        Height="35"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"/>
+
+            </Grid>
+
+        </StackPanel>
+
+    </Grid>
+
 </Window>
