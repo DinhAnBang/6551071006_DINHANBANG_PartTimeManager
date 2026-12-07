@@ -53,7 +53,7 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="3"/>
             <Setter Property="Padding" Value="12"/>
-        </Style>
+        </Style>    
 
         <Style Selector="Border.ToolbarBox">
             <Setter Property="Background" Value="#FFFFFF"/>
