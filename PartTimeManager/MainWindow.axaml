@@ -3,7 +3,7 @@
         x:Class="PartTimeManager.MainWindow"
         Title="PartTimeManager - Đăng nhập"
         Width="650"
-        Height="420"
+        Height="440"
         CanResize="False"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F5"
@@ -29,17 +29,24 @@
 
             <TextBox x:Name="txtUsername"
                      Height="35"
-                     Watermark="Nhập tên đăng nhập"/>
+                     PlaceholderText="Nhập tên đăng nhập"/>
 
             <TextBlock Text="Mật khẩu"/>
 
             <TextBox x:Name="txtPassword"
                      Height="35"
                      PasswordChar="*"
-                     Watermark="Nhập mật khẩu"/>
+                     PlaceholderText="Nhập mật khẩu"/>
 
             <CheckBox x:Name="chkShowPassword"
-                      Content="Hiện mật khẩu"/>
+                      Content="Hiện mật khẩu"
+                      IsCheckedChanged="OnShowPasswordChanged"/>
+
+            <TextBlock x:Name="txtLoginError"
+                       Foreground="#B83227"
+                       FontSize="12.5"
+                       TextWrapping="Wrap"
+                       IsVisible="False"/>
 
             <Grid ColumnDefinitions="*,*"
                   ColumnSpacing="10">
@@ -51,14 +58,17 @@
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
                         Background="#24568C"
-                        Foreground="White"/>
+                        Foreground="White"
+                        IsDefault="True"
+                        Click="OnLoginClick"/>
 
                 <Button Grid.Column="1"
                         x:Name="btnExit"
                         Content="Thoát"
                         Height="35"
                         HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center"/>
+                        HorizontalContentAlignment="Center"
+                        Click="OnExitClick"/>
 
             </Grid>
 
