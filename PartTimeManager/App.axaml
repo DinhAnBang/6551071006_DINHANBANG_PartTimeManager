@@ -7,5 +7,93 @@
     <Application.Styles>
         <FluentTheme />
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
+        <Style Selector="DataGrid">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#EEF2F6"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="CanUserReorderColumns" Value="False"/>
+            <Setter Property="CanUserResizeColumns" Value="True"/>
+            <Setter Property="RowHeight" Value="34"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <Style Selector="DataGridColumnHeader">
+            <Setter Property="Background" Value="#F8FAFC"/>
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="SeparatorBrush" Value="#E2E8F0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border x:Name="HeaderBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid x:Name="PART_ColumnHeaderRoot"
+                              ColumnDefinitions="*,Auto"
+                              Background="Transparent">
+                            <Grid Grid.Column="0"
+                                  ColumnDefinitions="*,Auto"
+                                  Margin="{TemplateBinding Padding}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <ContentPresenter x:Name="PART_ContentPresenter"
+                                                  Grid.Column="0"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                <Path x:Name="SortIcon"
+                                      Grid.Column="1"
+                                      IsVisible="False"
+                                      Height="10"
+                                      Margin="6,0,0,0"
+                                      Stretch="Uniform"
+                                      Fill="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                            </Grid>
+                            <Rectangle x:Name="VerticalSeparator"
+                                       Grid.Column="1"
+                                       Width="1"
+                                       Fill="{TemplateBinding SeparatorBrush}"
+                                       VerticalAlignment="Stretch"
+                                       IsVisible="{TemplateBinding AreSeparatorsVisible}"/>
+                            <Grid x:Name="FocusVisual"
+                                  Grid.ColumnSpan="2"
+                                  IsVisible="False"
+                                  IsHitTestVisible="False">
+                                <Rectangle x:Name="FocusVisualPrimary"
+                                           HorizontalAlignment="Stretch"
+                                           VerticalAlignment="Stretch"
+                                           Fill="Transparent"
+                                           Stroke="{DynamicResource SystemControlFocusVisualPrimaryBrush}"
+                                           StrokeThickness="2"/>
+                                <Rectangle x:Name="FocusVisualSecondary"
+                                           Margin="2"
+                                           HorizontalAlignment="Stretch"
+                                           VerticalAlignment="Stretch"
+                                           Fill="Transparent"
+                                           Stroke="{DynamicResource SystemControlFocusVisualSecondaryBrush}"
+                                           StrokeThickness="1"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="DataGridColumnHeader:pointerover /template/ Border#HeaderBorder">
+            <Setter Property="Background" Value="#F1F5F9"/>
+        </Style>
     </Application.Styles>
 </Application>
