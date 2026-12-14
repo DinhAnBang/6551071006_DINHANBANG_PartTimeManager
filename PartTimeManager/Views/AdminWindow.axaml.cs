@@ -54,6 +54,12 @@ public partial class AdminWindow : Window
         }
     }
 
+    private void OnSidebarProfileClick(object? sender, RoutedEventArgs e)
+    {
+        NavigateToPage(5);
+        RefreshTabData(5);
+    }
+
     private void NavigateToPage(int pageIndex)
     {
         tabMain.SelectedIndex = pageIndex;
@@ -63,7 +69,10 @@ public partial class AdminWindow : Window
         navShifts.IsChecked = pageIndex == 2;
         navAttendance.IsChecked = pageIndex == 3;
         navPayroll.IsChecked = pageIndex == 4;
-        navAccount.IsChecked = pageIndex == 5;
+
+        borderSidebarAccount.BorderBrush = pageIndex == 5
+            ? UiHelper.SidebarActiveBorderBrush
+            : UiHelper.SidebarDefaultBorderBrush;
 
         (txtPageTitle.Text, txtPageSubtitle.Text) = pageIndex switch
         {
@@ -72,7 +81,7 @@ public partial class AdminWindow : Window
             2 => ("Quản lý ca làm & phân công", "Thiết lập khung giờ ca làm và sắp xếp lịch cho nhân viên"),
             3 => ("Quản lý chấm công", "Theo dõi giờ vào/ra thực tế và điều chỉnh dữ liệu chấm công"),
             4 => ("Quản lý tiền công", "Tổng hợp giờ làm, tính lương theo tháng và xác nhận thanh toán"),
-            5 => ("Tài khoản cá nhân", "Cập nhật thông tin quản lý và thay đổi mật khẩu đăng nhập"),
+            5 => ("Trang cá nhân", "Xem hồ sơ đầy đủ, cập nhật thông tin quản lý và bảo mật tài khoản"),
             _ => ("PartTimeManager", string.Empty)
         };
     }
@@ -1100,6 +1109,29 @@ public partial class AdminWindow : Window
         txtAdminName.Text = profile.FullName;
         txtAdminInitials.Text = profile.Initials;
 
+        // Facebook-style Profile Header & Intro
+        txtProfileAvatarInitials.Text = profile.Initials;
+        txtProfileHeaderName.Text = profile.FullName;
+        txtProfileHeaderMeta.Text = $"@{profile.Username} · Mã TK: {profile.AccountCode} · {profile.RoleDisplayName}";
+        txtProfileCoverRoleBadge.Text = profile.RoleDisplayName;
+
+        AdminDashboardSummary dash = _adminService.GetDashboardSummary(DateTime.Today);
+        txtProfileStatRole.Text = profile.RoleDisplayName;
+        txtProfileStatEmployees.Text = $"{dash.ActiveEmployees} nhân viên";
+        txtProfileStatTodayShifts.Text = $"{dash.TodayShiftsCount} ca";
+
+        txtIntroRole.Text = $"{profile.RoleDisplayName} tại PartTimeManager";
+        txtIntroAccountCode.Text = profile.AccountCode;
+        txtIntroUsername.Text = $"@{profile.Username}";
+        txtIntroGender.Text = UiHelper.DisplayOrUnset(profile.Gender);
+        txtIntroBirthDate.Text = profile.DateOfBirth.HasValue
+            ? profile.DateOfBirth.Value.ToString("dd/MM/yyyy")
+            : "Chưa cập nhật";
+        txtIntroPhone.Text = UiHelper.DisplayOrUnset(profile.Phone);
+        txtIntroEmail.Text = UiHelper.DisplayOrUnset(profile.Email);
+        txtIntroAddress.Text = UiHelper.DisplayOrUnset(profile.Address);
+
+        // Editable Form
         txtAccountId.Text = profile.AccountCode;
         txtAccountRole.Text = profile.RoleDisplayName;
         txtAccountUsername.Text = profile.Username;
@@ -1111,6 +1143,18 @@ public partial class AdminWindow : Window
         txtAccountPhone.Text = profile.Phone ?? string.Empty;
         txtAccountEmail.Text = profile.Email ?? string.Empty;
         txtAccountAddress.Text = profile.Address ?? string.Empty;
+    }
+
+    private void OnJumpToEditProfileClick(object? sender, RoutedEventArgs e)
+    {
+        txtAccountFullName.BringIntoView();
+        txtAccountFullName.Focus();
+    }
+
+    private void OnJumpToChangePasswordClick(object? sender, RoutedEventArgs e)
+    {
+        txtCurrentPassword.BringIntoView();
+        txtCurrentPassword.Focus();
     }
 
     private void OnRefreshAccountInfoClick(object? sender, RoutedEventArgs e)
