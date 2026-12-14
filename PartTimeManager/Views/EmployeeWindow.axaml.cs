@@ -76,6 +76,12 @@ public partial class EmployeeWindow : Window
         }
     }
 
+    private void OnSidebarProfileClick(object? sender, RoutedEventArgs e)
+    {
+        NavigateToPage(4);
+        RefreshTabData(4);
+    }
+
     private void NavigateToPage(int pageIndex)
     {
         tabMain.SelectedIndex = pageIndex;
@@ -84,7 +90,10 @@ public partial class EmployeeWindow : Window
         navSchedule.IsChecked = pageIndex == 1;
         navAttendanceHistory.IsChecked = pageIndex == 2;
         navPayroll.IsChecked = pageIndex == 3;
-        navProfile.IsChecked = pageIndex == 4;
+
+        borderSidebarAccount.BorderBrush = pageIndex == 4
+            ? UiHelper.SidebarActiveBorderBrush
+            : UiHelper.SidebarDefaultBorderBrush;
 
         (txtPageTitle.Text, txtPageSubtitle.Text) = pageIndex switch
         {
@@ -92,7 +101,7 @@ public partial class EmployeeWindow : Window
             1 => ("Lịch làm việc cá nhân", "Theo dõi các ca làm đã được phân công theo ngày hoặc theo tuần"),
             2 => ("Lịch sử chấm công", "Xem lại chi tiết giờ vào/ra và thống kê chuyên cần cá nhân"),
             3 => ("Tiền công cá nhân", "Kiểm tra tổng số giờ làm, đơn giá và trạng thái thanh toán theo tháng"),
-            4 => ("Thông tin cá nhân", "Xem hồ sơ công việc, cập nhật thông tin liên hệ và đổi mật khẩu"),
+            4 => ("Trang cá nhân", "Xem hồ sơ đầy đủ, cập nhật thông tin liên hệ và bảo mật tài khoản"),
             _ => ("PartTimeManager", string.Empty)
         };
     }
@@ -210,8 +219,37 @@ public partial class EmployeeWindow : Window
         txtEmployeeCodeHeader.Text = _profile.EmployeeCode;
         txtEmployeeInitials.Text = _profile.Initials;
 
+        // Facebook-style Profile Header & Intro
+        txtProfileAvatarInitials.Text = _profile.Initials;
+        txtProfileHeaderName.Text = _profile.FullName;
+        txtProfileHeaderMeta.Text = $"@{_profile.Username} · Mã NV: {_profile.EmployeeCode} · {_profile.PositionDisplay}";
+        txtProfileCoverStatusBadge.Text = _profile.WorkStatus;
+
+        DateTime today = DateTime.Today;
+        EmployeeAttendanceSummary monthAttendance = _employeeService.GetAttendanceHistory(
+            _profile.EmployeeId,
+            new DateTime(today.Year, today.Month, 1),
+            today,
+            null);
+        txtProfileStatShifts.Text = $"{monthAttendance.CompletedShifts} ca";
+        txtProfileStatHours.Text = FormatHelper.FormatHours(monthAttendance.TotalWorkedHours);
+        txtProfileStatHourlyRate.Text = _profile.HourlyRatePerHourDisplay;
+
+        txtIntroPosition.Text = $"{_profile.PositionDisplay} · PartTimeManager";
+        txtIntroEmployeeCode.Text = _profile.EmployeeCode;
+        txtIntroUsername.Text = $"@{_profile.Username}";
+        txtIntroStartDate.Text = _profile.StartDateDisplay;
+        txtIntroWorkDetails.Text = $"{_profile.HourlyRateDisplay} · {_profile.WorkStatus}";
+        txtIntroGender.Text = UiHelper.DisplayOrUnset(_profile.Gender);
+        txtIntroBirthDate.Text = _profile.DateOfBirth.HasValue
+            ? _profile.DateOfBirth.Value.ToString("dd/MM/yyyy")
+            : "Chưa cập nhật";
+        txtIntroPhone.Text = UiHelper.DisplayOrUnset(_profile.Phone);
+        txtIntroEmail.Text = UiHelper.DisplayOrUnset(_profile.Email);
+        txtIntroAddress.Text = UiHelper.DisplayOrUnset(_profile.Address);
+
         // Tab 01: Chấm công hôm nay
-        txtTodayDate.Text = DateTime.Today.ToString("dd/MM/yyyy");
+        txtTodayDate.Text = today.ToString("dd/MM/yyyy");
         txtTodayEmployeeId.Text = _profile.EmployeeCode;
         txtTodayEmployeeName.Text = _profile.FullName;
         txtTodayPosition.Text = _profile.PositionDisplay;
@@ -239,6 +277,18 @@ public partial class EmployeeWindow : Window
         txtPhone.Text = _profile.Phone ?? string.Empty;
         txtEmail.Text = _profile.Email ?? string.Empty;
         txtAddress.Text = _profile.Address ?? string.Empty;
+    }
+
+    private void OnJumpToEditProfileClick(object? sender, RoutedEventArgs e)
+    {
+        txtFullName.BringIntoView();
+        txtFullName.Focus();
+    }
+
+    private void OnJumpToChangePasswordClick(object? sender, RoutedEventArgs e)
+    {
+        txtCurrentPassword.BringIntoView();
+        txtCurrentPassword.Focus();
     }
 
     private void ClearEmptyState()
