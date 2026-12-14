@@ -1,1075 +1,1691 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="PartTimeManager.Views.AdminWindow"
-        Title="PartTimeManager"
-        Width="1200"
-        Height="750"
-        MinWidth="980"
-        MinHeight="650"
+        Title="PartTimeManager - Quản lý"
+        Width="1280"
+        Height="780"
+        MinWidth="1000"
+        MinHeight="660"
         CanResize="True"
         WindowStartupLocation="CenterScreen"
         RequestedThemeVariant="Light"
-        Background="#F5F5F5"
+        Background="#F3F6FA"
         FontFamily="Segoe UI"
         FontSize="13">
 
     <Window.Styles>
-        <Style Selector="TextBlock.AppTitle">
-            <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
+        <!-- Typography -->
+        <Style Selector="TextBlock.PageTitle">
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <Style Selector="TextBlock.PageSubtitle">
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="FontSize" Value="12"/>
         </Style>
 
         <Style Selector="TextBlock.SectionTitle">
-            <Setter Property="Foreground" Value="#24568C"/>
+            <Setter Property="Foreground" Value="#1E3A5F"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+
+        <Style Selector="TextBlock.GroupLabel">
+            <Setter Property="Foreground" Value="#24568C"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,6,0,2"/>
         </Style>
 
         <Style Selector="TextBlock.FieldLabel">
-            <Setter Property="Foreground" Value="#333333"/>
-            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="#334155"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
         </Style>
 
-        <Style Selector="TextBlock.SummaryLabel">
-            <Setter Property="Foreground" Value="#555555"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
+        <Style Selector="TextBlock.KpiLabel">
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Medium"/>
         </Style>
 
-        <Style Selector="TextBlock.SummaryValue">
-            <Setter Property="Foreground" Value="#1F2937"/>
-            <Setter Property="FontSize" Value="13.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
+        <Style Selector="TextBlock.KpiValue">
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
         </Style>
 
+        <Style Selector="TextBlock.KpiSubtext">
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="FontSize" Value="11.5"/>
+        </Style>
+
+        <!-- Containers & Cards -->
         <Style Selector="Border.PanelBox">
             <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#D0D7DE"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="3"/>
-            <Setter Property="Padding" Value="12"/>
-        </Style>    
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14"/>
+        </Style>
+
+        <Style Selector="Border.DrawerBox">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14"/>
+        </Style>
 
         <Style Selector="Border.ToolbarBox">
             <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#D0D7DE"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="3"/>
-            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12,10"/>
         </Style>
 
+        <Style Selector="Border.KpiCard">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,12"/>
+        </Style>
+
+        <Style Selector="Border.DataGridHost">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+        </Style>
+
+        <!-- Form Controls -->
         <Style Selector="TextBox.FormInput">
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="MinHeight" Value="34"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
         </Style>
 
         <Style Selector="TextBox.ReadOnlyInput">
-            <Setter Property="Background" Value="#F0F2F5"/>
-            <Setter Property="Foreground" Value="#4B5563"/>
+            <Setter Property="Background" Value="#F1F5F9"/>
+            <Setter Property="Foreground" Value="#475569"/>
         </Style>
 
         <Style Selector="ComboBox.FormSelect">
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="Height" Value="34"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
         </Style>
 
         <Style Selector="DatePicker.FormDate">
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="Height" Value="34"/>
             <Setter Property="MinWidth" Value="0"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="DayFormat" Value="dd"/>
             <Setter Property="MonthFormat" Value="MM"/>
             <Setter Property="YearFormat" Value="yyyy"/>
-            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="CornerRadius" Value="5"/>
         </Style>
 
         <Style Selector="TimePicker.FormTime">
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="Height" Value="34"/>
             <Setter Property="MinWidth" Value="0"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="ClockIdentifier" Value="24HourClock"/>
-            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="CornerRadius" Value="5"/>
         </Style>
 
+        <!-- Buttons -->
         <Style Selector="Button.PrimaryButton">
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="Height" Value="34"/>
             <Setter Property="Padding" Value="14,0"/>
             <Setter Property="Background" Value="#24568C"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="#24568C"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.PrimaryButton:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1D4775"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
         <Style Selector="Button.SecondaryButton">
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="Height" Value="34"/>
             <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="Foreground" Value="#222222"/>
-            <Setter Property="BorderBrush" Value="#BFC7D1"/>
+            <Setter Property="Foreground" Value="#1E293B"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="CornerRadius" Value="5"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.SecondaryButton:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#F8FAFC"/>
+        </Style>
+
+        <Style Selector="Button.SoftButton">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Background" Value="#EAF1F8"/>
+            <Setter Property="Foreground" Value="#24568C"/>
+            <Setter Property="BorderBrush" Value="#C7D9EC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.SoftButton:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#DCE8F5"/>
         </Style>
 
         <Style Selector="Button.DangerButton">
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="Height" Value="34"/>
             <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Background" Value="#B83227"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="#B83227"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.DangerButton:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#9B281E"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
+        <Style Selector="Button.IconGhostButton">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.IconGhostButton:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#F1F5F9"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+        </Style>
+
+        <!-- Sidebar Nav Items -->
+        <Style Selector="RadioButton.NavItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.NavItem:pointerover">
+            <Setter Property="Background" Value="#204366"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+        <Style Selector="RadioButton.NavItem:checked">
+            <Setter Property="Background" Value="#24568C"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style Selector="Button.SidebarLogout">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Background" Value="#1B3A5A"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="BorderBrush" Value="#2C527A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.SidebarLogout:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#991B1B"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <!-- TabControl content host without top strip -->
+        <Style Selector="TabControl.SidebarContent">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid>
+                        <ItemsPresenter Name="PART_ItemsPresenter"
+                                        IsVisible="False"
+                                        Height="0"/>
+                        <ContentPresenter Name="PART_SelectedContentHost"
+                                          Content="{TemplateBinding SelectedContent}"
+                                          ContentTemplate="{TemplateBinding SelectedContentTemplate}"
+                                          Margin="{TemplateBinding Padding}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- DataGrid -->
         <Style Selector="DataGrid">
             <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#D0D7DE"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="GridLinesVisibility" Value="All"/>
-            <Setter Property="HorizontalGridLinesBrush" Value="#E5E9F0"/>
-            <Setter Property="VerticalGridLinesBrush" Value="#E5E9F0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#EEF2F6"/>
             <Setter Property="HeadersVisibility" Value="Column"/>
             <Setter Property="IsReadOnly" Value="True"/>
             <Setter Property="SelectionMode" Value="Single"/>
             <Setter Property="CanUserReorderColumns" Value="False"/>
             <Setter Property="CanUserResizeColumns" Value="True"/>
-            <Setter Property="RowHeight" Value="28"/>
+            <Setter Property="RowHeight" Value="34"/>
             <Setter Property="FontSize" Value="13"/>
         </Style>
 
-        <Style Selector="TabControl > TabItem">
-            <Setter Property="FontSize" Value="13.5"/>
-            <Setter Property="Padding" Value="14,8"/>
+        <Style Selector="DataGridColumnHeader">
+            <Setter Property="Background" Value="#F8FAFC"/>
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="10,0"/>
         </Style>
     </Window.Styles>
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid ColumnDefinitions="222,*">
 
-        <!-- Thanh tiêu đề -->
-        <Border Grid.Row="0"
-                Background="#24568C"
-                Padding="16,10">
-            <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0"
-                           Text="QUẢN LÝ NHÂN VIÊN PART-TIME"
-                           Classes="AppTitle"/>
+        <!-- SIDEBAR ĐIỀU HƯỚNG BÊN TRÁI -->
+        <Border Grid.Column="0"
+                Background="#16324F">
+            <Grid RowDefinitions="Auto,*,Auto">
 
-                <StackPanel Grid.Column="1"
-                            Orientation="Horizontal"
-                            Spacing="12"
-                            VerticalAlignment="Center">
+                <!-- Thương hiệu -->
+                <Border Grid.Row="0"
+                        Padding="16,18,16,14"
+                        BorderBrush="#22466B"
+                        BorderThickness="0,0,0,1">
                     <StackPanel Orientation="Horizontal"
-                                Spacing="5"
+                                Spacing="10"
                                 VerticalAlignment="Center">
-                        <TextBlock Text="Quản lý:"
-                                   Foreground="#DCE6F2"
-                                   VerticalAlignment="Center"/>
-                        <TextBlock x:Name="txtAdminName"
-                                   Text=""
-                                   Foreground="#FFFFFF"
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center"/>
+                        <Border Width="36"
+                                Height="36"
+                                CornerRadius="8"
+                                Background="#2B6CB0">
+                            <PathIcon Width="18"
+                                      Height="18"
+                                      Foreground="#FFFFFF"
+                                      Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M16.2,16.2L11,13V7H12.5V12.2L17,14.9L16.2,16.2Z"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="PartTimeManager"
+                                       Foreground="#FFFFFF"
+                                       FontSize="14.5"
+                                       FontWeight="Bold"/>
+                            <TextBlock Text="Cổng Quản trị"
+                                       Foreground="#94B3D3"
+                                       FontSize="11.5"/>
+                        </StackPanel>
                     </StackPanel>
+                </Border>
 
-                    <Button x:Name="btnLogout"
-                            Content="Đăng xuất"
-                            Height="30"
-                            Padding="12,0"
-                            Background="#FFFFFF"
-                            Foreground="#24568C"
-                            CornerRadius="2"
-                            HorizontalContentAlignment="Center"
-                            VerticalContentAlignment="Center"/>
-                </StackPanel>
+                <!-- Menu chính -->
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              Padding="10,10">
+                    <StackPanel>
+                        <TextBlock Text="NGHIỆP VỤ CHÍNH"
+                                   Foreground="#7A9BBF"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Margin="10,4,0,6"/>
+
+                        <RadioButton x:Name="navDashboard"
+                                     Classes="NavItem"
+                                     GroupName="AdminNav"
+                                     IsChecked="True"
+                                     Tag="0"
+                                     Click="OnNavItemClick">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Width="16" Height="16"
+                                          Data="M3,11H11V3H3M3,21H11V13H3M13,21H21V13H13M13,3V11H21V3"/>
+                                <TextBlock Text="Tổng quan" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="navEmployees"
+                                     Classes="NavItem"
+                                     GroupName="AdminNav"
+                                     Tag="1"
+                                     Click="OnNavItemClick">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Width="16" Height="16"
+                                          Data="M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"/>
+                                <TextBlock Text="Nhân viên" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="navShifts"
+                                     Classes="NavItem"
+                                     GroupName="AdminNav"
+                                     Tag="2"
+                                     Click="OnNavItemClick">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Width="16" Height="16"
+                                          Data="M19,4H18V2H16V4H8V2H6V4H5A2,2 0 0,0 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V10H19V20M19,8H5V6H19V8M12,12H17V17H12V12Z"/>
+                                <TextBlock Text="Ca làm &amp; Phân công" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="navAttendance"
+                                     Classes="NavItem"
+                                     GroupName="AdminNav"
+                                     Tag="3"
+                                     Click="OnNavItemClick">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Width="16" Height="16"
+                                          Data="M19,3H14.82C14.4,1.84 13.3,1 12,1C10.7,1 9.6,1.84 9.18,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M12,3A1,1 0 0,1 13,4A1,1 0 0,1 12,5A1,1 0 0,1 11,4A1,1 0 0,1 12,3M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z"/>
+                                <TextBlock Text="Chấm công" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="navPayroll"
+                                     Classes="NavItem"
+                                     GroupName="AdminNav"
+                                     Tag="4"
+                                     Click="OnNavItemClick">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Width="16" Height="16"
+                                          Data="M21,18V19A2,2 0 0,1 19,21H5C3.89,21 3,20.1 3,19V5A2,2 0 0,1 5,3H19A2,2 0 0,1 21,5V6H12C10.89,6 10,6.9 10,8V16A2,2 0 0,0 12,18H21M12,16H22V8H12V16M16,13.5A1.5,1.5 0 0,1 14.5,12A1.5,1.5 0 0,1 16,10.5A1.5,1.5 0 0,1 17.5,12A1.5,1.5 0 0,1 16,13.5Z"/>
+                                <TextBlock Text="Tiền công" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <TextBlock Text="HỆ THỐNG"
+                                   Foreground="#7A9BBF"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Margin="10,18,0,6"/>
+
+                        <RadioButton x:Name="navAccount"
+                                     Classes="NavItem"
+                                     GroupName="AdminNav"
+                                     Tag="5"
+                                     Click="OnNavItemClick">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Width="16" Height="16"
+                                          Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,5A3,3 0 0,1 15,8A3,3 0 0,1 12,11A3,3 0 0,1 9,8A3,3 0 0,1 12,5M12,19.2C9.5,19.2 7.29,17.92 6,15.98C6.03,13.99 10,12.9 12,12.9C13.99,12.9 17.97,13.99 18,15.98C16.71,17.92 14.5,19.2 12,19.2Z"/>
+                                <TextBlock Text="Tài khoản" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Thông tin quản lý & Đăng xuất -->
+                <Border Grid.Row="2"
+                        Margin="10,0,10,12"
+                        Padding="10"
+                        CornerRadius="8"
+                        Background="#10253B"
+                        BorderBrush="#22466B"
+                        BorderThickness="1">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Grid.Column="0"
+                                    Width="34"
+                                    Height="34"
+                                    CornerRadius="17"
+                                    Background="#24568C"
+                                    Margin="0,0,10,0">
+                                <TextBlock x:Name="txtAdminInitials"
+                                           Text="QL"
+                                           Foreground="#FFFFFF"
+                                           FontWeight="Bold"
+                                           FontSize="12"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="txtAdminName"
+                                           Text="Quản trị viên"
+                                           Foreground="#FFFFFF"
+                                           FontWeight="SemiBold"
+                                           FontSize="12.5"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="Quản lý cửa hàng"
+                                           Foreground="#94B3D3"
+                                           FontSize="11"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Button x:Name="btnLogout"
+                                Classes="SidebarLogout">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Width="14" Height="14"
+                                          Data="M16,17V14H9V10H16V7L21,12L16,17M14,2A2,2 0 0,1 16,4V6H14V4H5V20H14V18H16V20A2,2 0 0,1 14,22H5A2,2 0 0,1 3,20V4A2,2 0 0,1 5,2H14Z"/>
+                                <TextBlock Text="Đăng xuất" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
             </Grid>
         </Border>
 
-        <!-- Khu vực nội dung 5 Tab -->
-        <TabControl x:Name="tabMain"
-                    Grid.Row="1"
-                    Margin="10,8,10,8">
+        <!-- VÙNG NỘI DUNG BÊN PHẢI -->
+        <Grid Grid.Column="1"
+              RowDefinitions="Auto,*,Auto">
 
-            <!-- TAB 01: QUẢN LÝ NHÂN VIÊN -->
-            <TabItem x:Name="tabEmployees"
-                     Header="Nhân viên">
-                <Grid RowDefinitions="Auto,*,Auto"
-                      Margin="0,6,0,0">
+            <!-- Header ngữ cảnh trang hiện tại -->
+            <Border Grid.Row="0"
+                    Background="#FFFFFF"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="0,0,0,1"
+                    Padding="20,12">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock x:Name="txtPageTitle"
+                                   Text="Tổng quan hệ thống"
+                                   Classes="PageTitle"/>
+                        <TextBlock x:Name="txtPageSubtitle"
+                                   Text="Theo dõi nhanh nhân sự, ca làm việc, chấm công và tiền công"
+                                   Classes="PageSubtitle"/>
+                    </StackPanel>
 
-                    <!-- Thanh công cụ tìm kiếm -->
-                    <Border Grid.Row="0"
-                            Classes="ToolbarBox"
-                            Margin="0,0,0,8">
-                        <WrapPanel Orientation="Horizontal">
-                            <StackPanel Margin="0,0,12,4"
-                                        Width="280">
-                                <TextBlock Text="Tìm kiếm nhân viên"
-                                           Classes="FieldLabel"/>
-                                <TextBox x:Name="txtEmployeeSearch"
-                                         Classes="FormInput"
-                                         PlaceholderText="Nhập mã hoặc tên nhân viên..."/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,0,12,4"
-                                        Width="200">
-                                <TextBlock Text="Trạng thái làm việc"
-                                           Classes="FieldLabel"/>
-                                <ComboBox x:Name="cbEmployeeStatusFilter"
-                                          Classes="FormSelect"
-                                          SelectedIndex="0">
-                                    <ComboBoxItem Content="Tất cả trạng thái"/>
-                                    <ComboBoxItem Content="Đang làm việc"/>
-                                    <ComboBoxItem Content="Tạm nghỉ"/>
-                                    <ComboBoxItem Content="Đã nghỉ việc"/>
-                                </ComboBox>
-                            </StackPanel>
-
-                            <Button x:Name="btnSearchEmployee"
-                                    Content="Tìm kiếm"
-                                    Classes="PrimaryButton"
-                                    Margin="0,20,0,4"
-                                    VerticalAlignment="Bottom"/>
-                        </WrapPanel>
+                    <Border Grid.Column="1"
+                            Background="#F1F5F9"
+                            BorderBrush="#E2E8F0"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,6"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Width="14" Height="14"
+                                      Foreground="#24568C"
+                                      Data="M19,4H18V2H16V4H8V2H6V4H5A2,2 0 0,0 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V10H19V20Z"/>
+                            <TextBlock Text="Hôm nay:"
+                                       Foreground="#64748B"
+                                       FontSize="12"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock x:Name="txtCurrentDate"
+                                       Text=""
+                                       Foreground="#0F172A"
+                                       FontWeight="SemiBold"
+                                       FontSize="12"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Border>
+                </Grid>
+            </Border>
 
-                    <!-- Bảng danh sách nhân viên -->
-                    <DataGrid x:Name="dgEmployees"
-                              Grid.Row="1"
-                              AutoGenerateColumns="False"
-                              Margin="0,0,0,8">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Mã nhân viên" Binding="{ReflectionBinding EmployeeId}" Width="Auto" MinWidth="112"/>
-                            <DataGridTextColumn Header="Họ và tên" Binding="{ReflectionBinding FullName}" Width="Auto" MinWidth="145"/>
-                            <DataGridTextColumn Header="Giới tính" Binding="{ReflectionBinding Gender}" Width="Auto" MinWidth="86"/>
-                            <DataGridTextColumn Header="Ngày sinh" Binding="{ReflectionBinding DateOfBirth}" Width="Auto" MinWidth="100"/>
-                            <DataGridTextColumn Header="Số điện thoại" Binding="{ReflectionBinding Phone}" Width="Auto" MinWidth="115"/>
-                            <DataGridTextColumn Header="Email" Binding="{ReflectionBinding Email}" Width="Auto" MinWidth="175"/>
-                            <DataGridTextColumn Header="Vị trí làm việc" Binding="{ReflectionBinding Position}" Width="Auto" MinWidth="125"/>
-                            <DataGridTextColumn Header="Mức lương/giờ" Binding="{ReflectionBinding HourlyRate}" Width="Auto" MinWidth="125"/>
-                            <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="*" MinWidth="120"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
+            <!-- Nội dung các trang -->
+            <TabControl x:Name="tabMain"
+                        Grid.Row="1"
+                        Classes="SidebarContent"
+                        SelectedIndex="0"
+                        Margin="18,14">
 
-                    <!-- Khu vực nhập liệu -->
-                    <Border Grid.Row="2"
-                            Classes="PanelBox"
-                            Padding="12,10">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                      HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="Thông tin nhân viên"
-                                           Classes="SectionTitle"
-                                           Margin="0,0,0,2"/>
+                <!-- TAB 00: TỔNG QUAN (DASHBOARD) -->
+                <TabItem x:Name="tabDashboard" Header="Tổng quan">
+                    <Grid RowDefinitions="Auto,*">
 
-                                <Grid ColumnDefinitions="*,*,*,*"
-                                      RowDefinitions="Auto,Auto,Auto,Auto">
+                        <!-- 4 KPI Cards -->
+                        <Grid Grid.Row="0"
+                              ColumnDefinitions="*,*,*,*"
+                              Margin="0,0,0,14">
 
-                                    <!-- Hàng 1 -->
-                                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,6">
-                                        <TextBlock Text="Mã nhân viên" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtEmployeeId"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Ví dụ: NV001"/>
+                            <Border Grid.Column="0" Classes="KpiCard" Margin="0,0,10,0">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Nhân sự hoạt động" Classes="KpiLabel"/>
+                                    <TextBlock x:Name="txtDashActiveEmployees" Text="0" Classes="KpiValue" Foreground="#24568C"/>
+                                    <TextBlock x:Name="txtDashEmployeesNote" Text="Đang cập nhật..." Classes="KpiSubtext"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Classes="KpiCard" Margin="0,0,10,0">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Ca làm hôm nay" Classes="KpiLabel"/>
+                                    <TextBlock x:Name="txtDashTodayShifts" Text="0" Classes="KpiValue"/>
+                                    <TextBlock x:Name="txtDashShiftsNote" Text="Theo phân công trong ngày" Classes="KpiSubtext"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" Classes="KpiCard" Margin="0,0,10,0">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Đã chấm công vào" Classes="KpiLabel"/>
+                                    <TextBlock x:Name="txtDashCheckedIn" Text="0" Classes="KpiValue" Foreground="#15803D"/>
+                                    <TextBlock x:Name="txtDashAttendanceNote" Text="Theo dõi đúng giờ / đi muộn" Classes="KpiSubtext"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="3" Classes="KpiCard">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Quỹ lương tháng" Classes="KpiLabel"/>
+                                    <TextBlock x:Name="txtDashMonthlyPayroll" Text="0 VNĐ" Classes="KpiValue" Foreground="#B45309"/>
+                                    <TextBlock x:Name="txtDashPayrollNote" Text="Tổng tạm tính tháng hiện tại" Classes="KpiSubtext"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Lịch ca làm việc hôm nay (full width) -->
+                        <Border Grid.Row="1" Classes="PanelBox">
+                            <Grid RowDefinitions="Auto,*">
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <TextBlock Text="Ca làm việc hôm nay" Classes="SectionTitle"/>
+                                        <TextBlock Text="Theo dõi nhân viên được phân công và trạng thái vào ca"
+                                                   Foreground="#64748B"
+                                                   FontSize="12"/>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,10,6">
-                                        <TextBlock Text="Họ và tên" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtEmployeeName"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Nhập họ và tên"/>
-                                    </StackPanel>
+                                    <Button Grid.Column="1"
+                                            x:Name="btnDashGoToShifts"
+                                            Content="Quản lý phân công"
+                                            Classes="SoftButton"
+                                            Click="OnQuickNavClick"
+                                            Tag="2"/>
+                                </Grid>
 
-                                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,10,6">
-                                        <TextBlock Text="Giới tính" Classes="FieldLabel"/>
-                                        <ComboBox x:Name="cbEmployeeGender"
-                                                  Classes="FormSelect"
-                                                  PlaceholderText="Chọn giới tính">
-                                            <ComboBoxItem Content="Nam"/>
-                                            <ComboBoxItem Content="Nữ"/>
-                                            <ComboBoxItem Content="Khác"/>
-                                        </ComboBox>
-                                    </StackPanel>
+                                <Border Grid.Row="1" Classes="DataGridHost">
+                                    <DataGrid x:Name="dgDashboardTodayShifts"
+                                              AutoGenerateColumns="False">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Ca làm" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="110"/>
+                                            <DataGridTextColumn Header="Khung giờ" Binding="{ReflectionBinding TimeRange}" Width="Auto" MinWidth="135"/>
+                                            <DataGridTextColumn Header="Nhân viên" Binding="{ReflectionBinding EmployeeName}" Width="*" MinWidth="180"/>
+                                            <DataGridTextColumn Header="Vị trí" Binding="{ReflectionBinding Position}" Width="Auto" MinWidth="130"/>
+                                            <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="Auto" MinWidth="140"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </TabItem>
 
-                                    <StackPanel Grid.Row="0" Grid.Column="3" Margin="0,0,0,6">
-                                        <TextBlock Text="Ngày sinh" Classes="FieldLabel"/>
-                                        <DatePicker x:Name="dpEmployeeBirthDate"
-                                                    Classes="FormDate"/>
-                                    </StackPanel>
+                <!-- TAB 01: QUẢN LÝ NHÂN VIÊN (MASTER-DETAIL) -->
+                <TabItem x:Name="tabEmployees" Header="Nhân viên">
+                    <Grid ColumnDefinitions="*,Auto">
 
-                                    <!-- Hàng 2 -->
-                                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,10,6">
-                                        <TextBlock Text="Số điện thoại" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtEmployeePhone"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Nhập số điện thoại"/>
-                                    </StackPanel>
+                        <!-- Cột trái: Tìm kiếm + DataGrid chiếm tối đa chiều cao -->
+                        <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto">
 
-                                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,10,6">
-                                        <TextBlock Text="Email" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtEmployeeEmail"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Nhập địa chỉ email"/>
-                                    </StackPanel>
+                            <Border Grid.Row="0"
+                                    Classes="ToolbarBox"
+                                    Margin="0,0,0,10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <WrapPanel Grid.Column="0" Orientation="Horizontal">
+                                        <StackPanel Margin="0,0,10,4" Width="240">
+                                            <TextBlock Text="Tìm kiếm nhân viên" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtEmployeeSearch"
+                                                     Classes="FormInput"
+                                                     PlaceholderText="Nhập mã, tên hoặc SĐT..."/>
+                                        </StackPanel>
 
-                                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,10,6">
-                                        <TextBlock Text="Địa chỉ" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtEmployeeAddress"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Nhập địa chỉ liên hệ"/>
-                                    </StackPanel>
+                                        <StackPanel Margin="0,0,10,4" Width="175">
+                                            <TextBlock Text="Trạng thái làm việc" Classes="FieldLabel"/>
+                                            <ComboBox x:Name="cbEmployeeStatusFilter"
+                                                      Classes="FormSelect"
+                                                      SelectedIndex="0">
+                                                <ComboBoxItem Content="Tất cả trạng thái"/>
+                                                <ComboBoxItem Content="Đang làm việc"/>
+                                                <ComboBoxItem Content="Tạm nghỉ"/>
+                                                <ComboBoxItem Content="Đã nghỉ việc"/>
+                                            </ComboBox>
+                                        </StackPanel>
 
-                                    <StackPanel Grid.Row="1" Grid.Column="3" Margin="0,0,0,6">
-                                        <TextBlock Text="Vị trí làm việc" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtEmployeePosition"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Thu ngân, Phục vụ, Pha chế..."/>
-                                    </StackPanel>
-
-                                    <!-- Hàng 3 -->
-                                    <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,10,6">
-                                        <TextBlock Text="Mức lương theo giờ (VNĐ)" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtEmployeeHourlyRate"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Ví dụ: 28000"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,10,6">
-                                        <TextBlock Text="Ngày bắt đầu làm việc" Classes="FieldLabel"/>
-                                        <DatePicker x:Name="dpEmployeeStartDate"
-                                                    Classes="FormDate"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,10,6">
-                                        <TextBlock Text="Tên đăng nhập" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtEmployeeUsername"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Nhập tên đăng nhập"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="2" Grid.Column="3" Margin="0,0,0,6">
-                                        <TextBlock Text="Mật khẩu khởi tạo" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtEmployeePassword"
-                                                 Classes="FormInput"
-                                                 PasswordChar="*"
-                                                 PlaceholderText="Nhập mật khẩu ban đầu"/>
-                                    </StackPanel>
-
-                                    <!-- Hàng 4: Trạng thái & các nút chức năng -->
-                                    <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,10,0">
-                                        <TextBlock Text="Trạng thái làm việc" Classes="FieldLabel"/>
-                                        <ComboBox x:Name="cbEmployeeStatus"
-                                                  Classes="FormSelect"
-                                                  PlaceholderText="Chọn trạng thái">
-                                            <ComboBoxItem Content="Đang làm việc"/>
-                                            <ComboBoxItem Content="Tạm nghỉ"/>
-                                            <ComboBoxItem Content="Đã nghỉ việc"/>
-                                        </ComboBox>
-                                    </StackPanel>
-
-                                    <WrapPanel Grid.Row="3"
-                                               Grid.Column="1"
-                                               Grid.ColumnSpan="3"
-                                               HorizontalAlignment="Right"
-                                               VerticalAlignment="Bottom"
-                                               Orientation="Horizontal">
-                                        <Button x:Name="btnAddEmployee"
-                                                Content="Thêm"
-                                                Classes="PrimaryButton"
-                                                Margin="0,4,8,0"/>
-                                        <Button x:Name="btnEditEmployee"
-                                                Content="Sửa"
+                                        <Button x:Name="btnSearchEmployee"
+                                                Content="Tìm kiếm"
                                                 Classes="SecondaryButton"
-                                                Margin="0,4,8,0"/>
-                                        <Button x:Name="btnDeleteEmployee"
-                                                Content="Xóa"
-                                                Classes="DangerButton"
-                                                Margin="0,4,8,0"/>
-                                        <Button x:Name="btnSaveEmployee"
-                                                Content="Lưu"
-                                                Classes="PrimaryButton"
-                                                Margin="0,4,8,0"/>
+                                                Margin="0,20,8,4"
+                                                VerticalAlignment="Bottom"/>
+
                                         <Button x:Name="btnRefreshEmployee"
                                                 Content="Làm mới"
                                                 Classes="SecondaryButton"
-                                                Margin="0,4,0,0"/>
+                                                Margin="0,20,0,4"
+                                                VerticalAlignment="Bottom"/>
                                     </WrapPanel>
+
+                                    <StackPanel Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                VerticalAlignment="Bottom"
+                                                Margin="8,0,0,4">
+                                        <Button x:Name="btnToggleEmployeePanel"
+                                                Content="Chi tiết"
+                                                Classes="SoftButton"
+                                                Click="OnToggleEmployeePanelClick"/>
+                                        <Button x:Name="btnAddEmployee"
+                                                Content="+ Thêm mới"
+                                                Classes="PrimaryButton"
+                                                Click="OnAddEmployeeModeClick"/>
+                                    </StackPanel>
                                 </Grid>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </Border>
-                </Grid>
-            </TabItem>
+                            </Border>
 
-            <!-- TAB 02: QUẢN LÝ CA LÀM -->
-            <TabItem x:Name="tabShifts"
-                     Header="Ca làm">
-                <Grid RowDefinitions="Auto,Auto,*"
-                      Margin="0,6,0,0">
+                            <Border Grid.Row="1" Classes="DataGridHost">
+                                <DataGrid x:Name="dgEmployees"
+                                          AutoGenerateColumns="False"
+                                          SelectionChanged="OnEmployeeSelectionChanged">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Mã NV" Binding="{ReflectionBinding EmployeeId}" Width="Auto" MinWidth="82"/>
+                                        <DataGridTextColumn Header="Họ và tên" Binding="{ReflectionBinding FullName}" Width="Auto" MinWidth="145"/>
+                                        <DataGridTextColumn Header="Giới tính" Binding="{ReflectionBinding Gender}" Width="Auto" MinWidth="78"/>
+                                        <DataGridTextColumn Header="Ngày sinh" Binding="{ReflectionBinding DateOfBirth}" Width="Auto" MinWidth="96"/>
+                                        <DataGridTextColumn Header="Số điện thoại" Binding="{ReflectionBinding Phone}" Width="Auto" MinWidth="112"/>
+                                        <DataGridTextColumn Header="Email" Binding="{ReflectionBinding Email}" Width="Auto" MinWidth="165"/>
+                                        <DataGridTextColumn Header="Vị trí" Binding="{ReflectionBinding Position}" Width="Auto" MinWidth="105"/>
+                                        <DataGridTextColumn Header="Lương/giờ" Binding="{ReflectionBinding HourlyRate}" Width="Auto" MinWidth="105"/>
+                                        <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="*" MinWidth="118"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
 
-                    <!-- Khu vực trên: Thông tin ca làm + Phân công nhân viên -->
-                    <Grid Grid.Row="0"
-                          ColumnDefinitions="1.15*,*"
-                          Margin="0,0,0,8">
+                            <Border Grid.Row="2"
+                                    Margin="2,8,2,0">
+                                <TextBlock x:Name="txtEmployeeCountSummary"
+                                           Text="Chọn một nhân viên trong bảng để xem hoặc chỉnh sửa thông tin."
+                                           Foreground="#64748B"
+                                           FontSize="12"/>
+                            </Border>
+                        </Grid>
 
-                        <!-- Thông tin ca làm -->
+                        <!-- Cột phải: Side Panel nhập liệu chi tiết (có thể đóng/mở) -->
+                        <Border x:Name="panelEmployeeForm"
+                                Grid.Column="1"
+                                Width="360"
+                                Classes="DrawerBox"
+                                Margin="12,0,0,0">
+                            <Grid RowDefinitions="Auto,*,Auto">
+
+                                <!-- Drawer Header -->
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <TextBlock Text="Thông tin nhân viên" Classes="SectionTitle"/>
+                                        <Border Background="#EAF1F8"
+                                                CornerRadius="4"
+                                                Padding="7,2"
+                                                VerticalAlignment="Center">
+                                            <TextBlock x:Name="txtEmployeeFormMode"
+                                                       Text="Chi tiết"
+                                                       Foreground="#24568C"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"/>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <Button Grid.Column="1"
+                                            x:Name="btnCloseEmployeePanel"
+                                            Classes="IconGhostButton"
+                                            ToolTip.Tip="Đóng bảng chi tiết"
+                                            Click="OnCloseEmployeePanelClick">
+                                        <PathIcon Width="12" Height="12"
+                                                  Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Drawer Form Body -->
+                                <ScrollViewer Grid.Row="1"
+                                              VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled"
+                                              Padding="0,0,4,0">
+                                    <StackPanel Spacing="8">
+
+                                        <TextBlock Text="HỒ SƠ CƠ BẢN" Classes="GroupLabel"/>
+
+                                        <Grid ColumnDefinitions="120,*">
+                                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                <TextBlock Text="Mã nhân viên" Classes="FieldLabel"/>
+                                                <TextBox x:Name="txtEmployeeId"
+                                                         Classes="FormInput"
+                                                         PlaceholderText="NV001"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="Họ và tên" Classes="FieldLabel"/>
+                                                <TextBox x:Name="txtEmployeeName"
+                                                         Classes="FormInput"
+                                                         PlaceholderText="Nhập họ và tên"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid ColumnDefinitions="*,*">
+                                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                <TextBlock Text="Giới tính" Classes="FieldLabel"/>
+                                                <ComboBox x:Name="cbEmployeeGender"
+                                                          Classes="FormSelect"
+                                                          PlaceholderText="Chọn">
+                                                    <ComboBoxItem Content="Nam"/>
+                                                    <ComboBoxItem Content="Nữ"/>
+                                                    <ComboBoxItem Content="Khác"/>
+                                                </ComboBox>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="Ngày sinh" Classes="FieldLabel"/>
+                                                <DatePicker x:Name="dpEmployeeBirthDate" Classes="FormDate"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="THÔNG TIN LIÊN HỆ" Classes="GroupLabel"/>
+
+                                        <Grid ColumnDefinitions="*,*">
+                                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                <TextBlock Text="Số điện thoại" Classes="FieldLabel"/>
+                                                <TextBox x:Name="txtEmployeePhone"
+                                                         Classes="FormInput"
+                                                         PlaceholderText="09xxxxxxxx"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="Email" Classes="FieldLabel"/>
+                                                <TextBox x:Name="txtEmployeeEmail"
+                                                         Classes="FormInput"
+                                                         PlaceholderText="email@example.com"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <StackPanel>
+                                            <TextBlock Text="Địa chỉ" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtEmployeeAddress"
+                                                     Classes="FormInput"
+                                                     PlaceholderText="Nhập địa chỉ liên hệ"/>
+                                        </StackPanel>
+
+                                        <TextBlock Text="CÔNG VIỆC &amp; MỨC LƯƠNG" Classes="GroupLabel"/>
+
+                                        <Grid ColumnDefinitions="*,*">
+                                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                <TextBlock Text="Vị trí làm việc" Classes="FieldLabel"/>
+                                                <TextBox x:Name="txtEmployeePosition"
+                                                         Classes="FormInput"
+                                                         PlaceholderText="Thu ngân, Phục vụ..."/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="Lương/giờ (VNĐ)" Classes="FieldLabel"/>
+                                                <TextBox x:Name="txtEmployeeHourlyRate"
+                                                         Classes="FormInput"
+                                                         PlaceholderText="28000"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid ColumnDefinitions="*,*">
+                                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                <TextBlock Text="Ngày bắt đầu" Classes="FieldLabel"/>
+                                                <DatePicker x:Name="dpEmployeeStartDate" Classes="FormDate"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="Trạng thái" Classes="FieldLabel"/>
+                                                <ComboBox x:Name="cbEmployeeStatus"
+                                                          Classes="FormSelect"
+                                                          PlaceholderText="Chọn trạng thái">
+                                                    <ComboBoxItem Content="Đang làm việc"/>
+                                                    <ComboBoxItem Content="Tạm nghỉ"/>
+                                                    <ComboBoxItem Content="Đã nghỉ việc"/>
+                                                </ComboBox>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="TÀI KHOẢN ĐĂNG NHẬP" Classes="GroupLabel"/>
+
+                                        <StackPanel>
+                                            <TextBlock Text="Tên đăng nhập" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtEmployeeUsername"
+                                                     Classes="FormInput"
+                                                     PlaceholderText="Nhập tên đăng nhập"/>
+                                        </StackPanel>
+
+                                        <StackPanel>
+                                            <TextBlock Text="Mật khẩu khởi tạo" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtEmployeePassword"
+                                                     Classes="FormInput"
+                                                     PasswordChar="*"
+                                                     PlaceholderText="Nhập mật khẩu ban đầu"/>
+                                        </StackPanel>
+
+                                        <CheckBox x:Name="chkShowEmployeePassword"
+                                                  Content="Hiện mật khẩu"
+                                                  FontSize="12.5"
+                                                  IsCheckedChanged="OnShowEmployeePasswordChanged"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <!-- Drawer Footer Actions -->
+                                <Border Grid.Row="2"
+                                        BorderBrush="#E2E8F0"
+                                        BorderThickness="0,1,0,0"
+                                        Padding="0,10,0,0"
+                                        Margin="0,10,0,0">
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Button Grid.Column="0"
+                                                x:Name="btnDeleteEmployee"
+                                                Content="Xóa"
+                                                Classes="DangerButton"/>
+
+                                        <StackPanel Grid.Column="1"
+                                                    Orientation="Horizontal"
+                                                    HorizontalAlignment="Right"
+                                                    Spacing="8">
+                                            <Button x:Name="btnEditEmployee"
+                                                    Content="Sửa"
+                                                    Classes="SecondaryButton"/>
+                                            <Button x:Name="btnSaveEmployee"
+                                                    Content="Lưu"
+                                                    Classes="PrimaryButton"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- TAB 02: QUẢN LÝ CA LÀM & PHÂN CÔNG (2 CỘT) -->
+                <TabItem x:Name="tabShifts" Header="Ca làm">
+                    <Grid ColumnDefinitions="345,*">
+
+                        <!-- Cột trái: Danh mục Ca làm (thoáng chiều dọc) -->
                         <Border Grid.Column="0"
                                 Classes="PanelBox"
-                                Margin="0,0,8,0">
-                            <Grid RowDefinitions="Auto,Auto,Auto,Auto">
-                                <TextBlock Grid.Row="0"
-                                           Text="Thông tin ca làm"
-                                           Classes="SectionTitle"/>
+                                Margin="0,0,12,0">
+                            <Grid RowDefinitions="Auto,Auto,Auto,*">
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                    <TextBlock Grid.Column="0"
+                                               Text="Danh mục ca làm"
+                                               Classes="SectionTitle"
+                                               VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1"
+                                            x:Name="btnRefreshShift"
+                                            Content="Làm mới"
+                                            Classes="SecondaryButton"
+                                            Height="28"
+                                            FontSize="12"
+                                            Click="OnClearShiftClick"/>
+                                </Grid>
 
+                                <!-- Form 2x2 gọn gàng tránh bóp TimePicker -->
                                 <Grid Grid.Row="1"
-                                      ColumnDefinitions="130,*,130,130"
-                                      Margin="0,0,0,8">
-                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                      ColumnDefinitions="110,*"
+                                      RowDefinitions="Auto,Auto"
+                                      Margin="0,0,0,10">
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,8">
                                         <TextBlock Text="Mã ca" Classes="FieldLabel"/>
                                         <TextBox x:Name="txtShiftId"
                                                  Classes="FormInput"
                                                  PlaceholderText="CA01"/>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                    <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,8">
                                         <TextBlock Text="Tên ca" Classes="FieldLabel"/>
                                         <TextBox x:Name="txtShiftName"
                                                  Classes="FormInput"
                                                  PlaceholderText="Ca sáng"/>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,0">
                                         <TextBlock Text="Giờ bắt đầu" Classes="FieldLabel"/>
-                                        <TimePicker x:Name="tpShiftStartTime"
-                                                    Classes="FormTime"/>
+                                        <TimePicker x:Name="tpShiftStartTime" Classes="FormTime"/>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="3">
+                                    <StackPanel Grid.Row="1" Grid.Column="1">
                                         <TextBlock Text="Giờ kết thúc" Classes="FieldLabel"/>
-                                        <TimePicker x:Name="tpShiftEndTime"
-                                                    Classes="FormTime"/>
+                                        <TimePicker x:Name="tpShiftEndTime" Classes="FormTime"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <WrapPanel Grid.Row="2"
-                                           Orientation="Horizontal"
-                                           Margin="0,0,0,8">
-                                    <Button x:Name="btnAddShift"
+                                <Grid Grid.Row="2" ColumnDefinitions="*,*,*" Margin="0,0,0,10">
+                                    <Button Grid.Column="0"
+                                            x:Name="btnAddShift"
                                             Content="Thêm ca"
                                             Classes="PrimaryButton"
-                                            Margin="0,0,8,4"/>
-                                    <Button x:Name="btnEditShift"
+                                            HorizontalAlignment="Stretch"
+                                            Margin="0,0,6,0"/>
+                                    <Button Grid.Column="1"
+                                            x:Name="btnEditShift"
                                             Content="Sửa ca"
                                             Classes="SecondaryButton"
-                                            Margin="0,0,8,4"/>
-                                    <Button x:Name="btnDeleteShift"
+                                            HorizontalAlignment="Stretch"
+                                            Margin="0,0,6,0"/>
+                                    <Button Grid.Column="2"
+                                            x:Name="btnDeleteShift"
                                             Content="Xóa ca"
                                             Classes="DangerButton"
-                                            Margin="0,0,0,4"/>
-                                </WrapPanel>
+                                            HorizontalAlignment="Stretch"/>
+                                </Grid>
 
-                                <DataGrid x:Name="dgShifts"
-                                          Grid.Row="3"
-                                          AutoGenerateColumns="False"
-                                          Height="122">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Mã ca" Binding="{ReflectionBinding ShiftId}" Width="Auto" MinWidth="75"/>
-                                        <DataGridTextColumn Header="Tên ca" Binding="{ReflectionBinding ShiftName}" Width="*" MinWidth="110"/>
-                                        <DataGridTextColumn Header="Giờ bắt đầu" Binding="{ReflectionBinding StartTime}" Width="Auto" MinWidth="110"/>
-                                        <DataGridTextColumn Header="Giờ kết thúc" Binding="{ReflectionBinding EndTime}" Width="Auto" MinWidth="112"/>
-                                    </DataGrid.Columns>
-                                </DataGrid>
+                                <Border Grid.Row="3" Classes="DataGridHost">
+                                    <DataGrid x:Name="dgShifts"
+                                              AutoGenerateColumns="False"
+                                              SelectionChanged="OnShiftSelectionChanged">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Mã" Binding="{ReflectionBinding ShiftId}" Width="Auto" MinWidth="56"/>
+                                            <DataGridTextColumn Header="Tên ca" Binding="{ReflectionBinding ShiftName}" Width="*" MinWidth="90"/>
+                                            <DataGridTextColumn Header="Bắt đầu" Binding="{ReflectionBinding StartTime}" Width="Auto" MinWidth="68"/>
+                                            <DataGridTextColumn Header="Kết thúc" Binding="{ReflectionBinding EndTime}" Width="Auto" MinWidth="72"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
                             </Grid>
                         </Border>
 
-                        <!-- Phân công nhân viên -->
-                        <Border Grid.Column="1"
-                                Classes="PanelBox">
-                            <Grid RowDefinitions="Auto,*,Auto">
-                                <TextBlock Grid.Row="0"
-                                           Text="Phân công nhân viên"
-                                           Classes="SectionTitle"/>
+                        <!-- Cột phải: Phân công + Bộ lọc + Bảng phân công -->
+                        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
 
-                                <Grid Grid.Row="1"
-                                      RowDefinitions="Auto,Auto"
-                                      ColumnDefinitions="*,*"
-                                      VerticalAlignment="Top">
-                                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,10">
-                                        <TextBlock Text="Ngày làm việc" Classes="FieldLabel"/>
-                                        <DatePicker x:Name="dpAssignDate"
-                                                    Classes="FormDate"/>
+                            <!-- Panel phân công nhân viên -->
+                            <Border Grid.Row="0"
+                                    Classes="PanelBox"
+                                    Margin="0,0,0,10">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="Phân công nhân viên vào ca" Classes="SectionTitle"/>
+
+                                    <Grid ColumnDefinitions="1.05*,1*,1.15*">
+                                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                            <TextBlock Text="Ngày làm việc" Classes="FieldLabel"/>
+                                            <DatePicker x:Name="dpAssignDate" Classes="FormDate"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                            <TextBlock Text="Ca làm" Classes="FieldLabel"/>
+                                            <ComboBox x:Name="cbAssignShift" Classes="FormSelect" PlaceholderText="Chọn ca làm"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Nhân viên" Classes="FieldLabel"/>
+                                            <ComboBox x:Name="cbAssignEmployee" Classes="FormSelect" PlaceholderText="Chọn nhân viên"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <StackPanel Orientation="Horizontal"
+                                                HorizontalAlignment="Right"
+                                                Spacing="8">
+                                        <Button x:Name="btnCancelAssignment"
+                                                Content="Hủy phân công"
+                                                Classes="DangerButton"/>
+                                        <Button x:Name="btnEditAssignment"
+                                                Content="Sửa phân công"
+                                                Classes="SecondaryButton"/>
+                                        <Button x:Name="btnAssignShift"
+                                                Content="Phân công"
+                                                Classes="PrimaryButton"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Bộ lọc phân công -->
+                            <Border Grid.Row="1"
+                                    Classes="ToolbarBox"
+                                    Margin="0,0,0,10">
+                                <WrapPanel Orientation="Horizontal">
+                                    <StackPanel Margin="0,0,10,4" Width="155">
+                                        <TextBlock Text="Từ ngày" Classes="FieldLabel"/>
+                                        <DatePicker x:Name="dpShiftFilterFrom" Classes="FormDate"/>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
-                                        <TextBlock Text="Ca làm" Classes="FieldLabel"/>
-                                        <ComboBox x:Name="cbAssignShift"
-                                                  Classes="FormSelect"/>
+                                    <StackPanel Margin="0,0,10,4" Width="155">
+                                        <TextBlock Text="Đến ngày" Classes="FieldLabel"/>
+                                        <DatePicker x:Name="dpShiftFilterTo" Classes="FormDate"/>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,10">
+                                    <StackPanel Margin="0,0,10,4" Width="175">
                                         <TextBlock Text="Nhân viên" Classes="FieldLabel"/>
-                                        <ComboBox x:Name="cbAssignEmployee"
-                                                  Classes="FormSelect"/>
+                                        <ComboBox x:Name="cbShiftFilterEmployee" Classes="FormSelect"/>
                                     </StackPanel>
+
+                                    <StackPanel Margin="0,0,10,4" Width="145">
+                                        <TextBlock Text="Ca làm" Classes="FieldLabel"/>
+                                        <ComboBox x:Name="cbShiftFilterShift" Classes="FormSelect"/>
+                                    </StackPanel>
+
+                                    <Button x:Name="btnSearchShiftAssignment"
+                                            Content="Tìm kiếm"
+                                            Classes="PrimaryButton"
+                                            Margin="0,20,8,4"
+                                            VerticalAlignment="Bottom"/>
+
+                                    <Button x:Name="btnResetShiftFilter"
+                                            Content="Làm mới"
+                                            Classes="SecondaryButton"
+                                            Margin="0,20,0,4"
+                                            VerticalAlignment="Bottom"/>
+                                </WrapPanel>
+                            </Border>
+
+                            <!-- DataGrid phân công -->
+                            <Border Grid.Row="2" Classes="DataGridHost">
+                                <DataGrid x:Name="dgShiftAssignments"
+                                          AutoGenerateColumns="False"
+                                          SelectionChanged="OnShiftAssignmentSelectionChanged">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Mã PC" Binding="{ReflectionBinding AssignmentId}" Width="Auto" MinWidth="78"/>
+                                        <DataGridTextColumn Header="Ngày làm" Binding="{ReflectionBinding WorkDate}" Width="Auto" MinWidth="98"/>
+                                        <DataGridTextColumn Header="Mã NV" Binding="{ReflectionBinding EmployeeId}" Width="Auto" MinWidth="78"/>
+                                        <DataGridTextColumn Header="Họ và tên" Binding="{ReflectionBinding EmployeeName}" Width="*" MinWidth="135"/>
+                                        <DataGridTextColumn Header="Tên ca" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="95"/>
+                                        <DataGridTextColumn Header="Bắt đầu" Binding="{ReflectionBinding StartTime}" Width="Auto" MinWidth="75"/>
+                                        <DataGridTextColumn Header="Kết thúc" Binding="{ReflectionBinding EndTime}" Width="Auto" MinWidth="78"/>
+                                        <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="Auto" MinWidth="115"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+
+                <!-- TAB 03: QUẢN LÝ CHẤM CÔNG (MASTER-DETAIL) -->
+                <TabItem x:Name="tabAttendance" Header="Chấm công">
+                    <Grid ColumnDefinitions="*,Auto">
+
+                        <!-- Cột trái: Bộ lọc + Bảng chấm công -->
+                        <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto">
+
+                            <Border Grid.Row="0"
+                                    Classes="ToolbarBox"
+                                    Margin="0,0,0,10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <WrapPanel Grid.Column="0" Orientation="Horizontal">
+                                        <StackPanel Margin="0,0,10,4" Width="155">
+                                            <TextBlock Text="Từ ngày" Classes="FieldLabel"/>
+                                            <DatePicker x:Name="dpAttendanceFrom" Classes="FormDate"/>
+                                        </StackPanel>
+
+                                        <StackPanel Margin="0,0,10,4" Width="155">
+                                            <TextBlock Text="Đến ngày" Classes="FieldLabel"/>
+                                            <DatePicker x:Name="dpAttendanceTo" Classes="FormDate"/>
+                                        </StackPanel>
+
+                                        <StackPanel Margin="0,0,10,4" Width="175">
+                                            <TextBlock Text="Nhân viên" Classes="FieldLabel"/>
+                                            <ComboBox x:Name="cbAttendanceEmployee" Classes="FormSelect"/>
+                                        </StackPanel>
+
+                                        <StackPanel Margin="0,0,10,4" Width="165">
+                                            <TextBlock Text="Trạng thái chấm công" Classes="FieldLabel"/>
+                                            <ComboBox x:Name="cbAttendanceStatus"
+                                                      Classes="FormSelect"
+                                                      SelectedIndex="0">
+                                                <ComboBoxItem Content="Tất cả trạng thái"/>
+                                                <ComboBoxItem Content="Đúng giờ"/>
+                                                <ComboBoxItem Content="Đi muộn"/>
+                                                <ComboBoxItem Content="Về sớm"/>
+                                                <ComboBoxItem Content="Vắng mặt"/>
+                                                <ComboBoxItem Content="Đã điều chỉnh"/>
+                                            </ComboBox>
+                                        </StackPanel>
+
+                                        <Button x:Name="btnSearchAttendance"
+                                                Content="Tìm kiếm"
+                                                Classes="PrimaryButton"
+                                                Margin="0,20,8,4"
+                                                VerticalAlignment="Bottom"/>
+
+                                        <Button x:Name="btnFilterAttendanceToday"
+                                                Content="Hôm nay"
+                                                Classes="SecondaryButton"
+                                                Margin="0,20,8,4"
+                                                VerticalAlignment="Bottom"
+                                                Click="OnFilterAttendanceTodayClick"/>
+
+                                        <Button x:Name="btnResetAttendanceFilter"
+                                                Content="Làm mới"
+                                                Classes="SecondaryButton"
+                                                Margin="0,20,0,4"
+                                                VerticalAlignment="Bottom"/>
+                                    </WrapPanel>
+
+                                    <Button Grid.Column="1"
+                                            x:Name="btnToggleAttendancePanel"
+                                            Content="Điều chỉnh"
+                                            Classes="SoftButton"
+                                            VerticalAlignment="Bottom"
+                                            Margin="8,0,0,4"
+                                            Click="OnToggleAttendancePanelClick"/>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="1" Classes="DataGridHost">
+                                <DataGrid x:Name="dgAttendances"
+                                          AutoGenerateColumns="False"
+                                          SelectionChanged="OnAttendanceSelectionChanged">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Mã CC" Binding="{ReflectionBinding AttendanceId}" Width="Auto" MinWidth="78"/>
+                                        <DataGridTextColumn Header="Ngày làm" Binding="{ReflectionBinding WorkDate}" Width="Auto" MinWidth="95"/>
+                                        <DataGridTextColumn Header="Mã NV" Binding="{ReflectionBinding EmployeeId}" Width="Auto" MinWidth="75"/>
+                                        <DataGridTextColumn Header="Họ và tên" Binding="{ReflectionBinding EmployeeName}" Width="Auto" MinWidth="135"/>
+                                        <DataGridTextColumn Header="Ca làm" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="88"/>
+                                        <DataGridTextColumn Header="Lịch vào" Binding="{ReflectionBinding ScheduledStart}" Width="Auto" MinWidth="78"/>
+                                        <DataGridTextColumn Header="Lịch ra" Binding="{ReflectionBinding ScheduledEnd}" Width="Auto" MinWidth="75"/>
+                                        <DataGridTextColumn Header="Vào thực tế" Binding="{ReflectionBinding ActualCheckIn}" Width="Auto" MinWidth="92"/>
+                                        <DataGridTextColumn Header="Ra thực tế" Binding="{ReflectionBinding ActualCheckOut}" Width="Auto" MinWidth="88"/>
+                                        <DataGridTextColumn Header="Tổng giờ" Binding="{ReflectionBinding TotalHours}" Width="Auto" MinWidth="82"/>
+                                        <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="*" MinWidth="112"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+
+                            <Border Grid.Row="2" Margin="2,8,2,0">
+                                <TextBlock x:Name="txtAttendanceSummary"
+                                           Text="Chọn một bản ghi chấm công để điều chỉnh giờ vào/ra thực tế."
+                                           Foreground="#64748B"
+                                           FontSize="12"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Cột phải: Drawer điều chỉnh chấm công -->
+                        <Border x:Name="panelAttendanceAdjust"
+                                Grid.Column="1"
+                                Width="315"
+                                Classes="DrawerBox"
+                                Margin="12,0,0,0">
+                            <Grid RowDefinitions="Auto,*,Auto">
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                    <TextBlock Grid.Column="0"
+                                               Text="Điều chỉnh chấm công"
+                                               Classes="SectionTitle"
+                                               VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1"
+                                            x:Name="btnCloseAttendancePanel"
+                                            Classes="IconGhostButton"
+                                            ToolTip.Tip="Đóng bảng điều chỉnh"
+                                            Click="OnCloseAttendancePanelClick">
+                                        <PathIcon Width="12" Height="12"
+                                                  Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                                    </Button>
                                 </Grid>
 
-                                <WrapPanel Grid.Row="2"
-                                           Orientation="Horizontal"
-                                           VerticalAlignment="Bottom">
-                                    <Button x:Name="btnAssignShift"
-                                            Content="Phân công"
-                                            Classes="PrimaryButton"
-                                            Margin="0,4,8,0"/>
-                                    <Button x:Name="btnEditAssignment"
-                                            Content="Sửa phân công"
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Spacing="12">
+                                        <StackPanel>
+                                            <TextBlock Text="Bản ghi đang chọn" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtSelectedAttendanceInfo"
+                                                     Classes="FormInput ReadOnlyInput"
+                                                     IsReadOnly="True"
+                                                     PlaceholderText="Chưa chọn bản ghi chấm công"/>
+                                        </StackPanel>
+
+                                        <Grid ColumnDefinitions="*,*">
+                                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                <TextBlock Text="Giờ vào thực tế" Classes="FieldLabel"/>
+                                                <TimePicker x:Name="tpAdjustCheckIn" Classes="FormTime"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="Giờ ra thực tế" Classes="FieldLabel"/>
+                                                <TimePicker x:Name="tpAdjustCheckOut" Classes="FormTime"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <StackPanel>
+                                            <TextBlock Text="Lý do điều chỉnh" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtAdjustReason"
+                                                     Height="92"
+                                                     AcceptsReturn="True"
+                                                     TextWrapping="Wrap"
+                                                     VerticalContentAlignment="Top"
+                                                     Padding="10,8"
+                                                     FontSize="13"
+                                                     CornerRadius="5"
+                                                     BorderBrush="#CBD5E1"
+                                                     PlaceholderText="Nhập lý do điều chỉnh giờ chấm công..."/>
+                                        </StackPanel>
+
+                                        <Border Background="#F8FAFC"
+                                                BorderBrush="#E2E8F0"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="10">
+                                            <TextBlock Text="Mẹo: Nhấp vào một dòng trong bảng bên trái để nạp nhanh giờ vào/ra hiện tại trước khi điều chỉnh."
+                                                       Foreground="#64748B"
+                                                       FontSize="11.5"
+                                                       TextWrapping="Wrap"/>
+                                        </Border>
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <Border Grid.Row="2"
+                                        BorderBrush="#E2E8F0"
+                                        BorderThickness="0,1,0,0"
+                                        Padding="0,10,0,0"
+                                        Margin="0,10,0,0">
+                                    <Grid ColumnDefinitions="*,*">
+                                        <Button Grid.Column="0"
+                                                x:Name="btnCancelAttendanceAdjust"
+                                                Content="Hủy"
+                                                Classes="SecondaryButton"
+                                                HorizontalAlignment="Stretch"
+                                                Margin="0,0,8,0"/>
+                                        <Button Grid.Column="1"
+                                                x:Name="btnSaveAttendanceAdjust"
+                                                Content="Lưu điều chỉnh"
+                                                Classes="PrimaryButton"
+                                                HorizontalAlignment="Stretch"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- TAB 04: QUẢN LÝ TIỀN CÔNG (KPI CARDS + MASTER-DETAIL) -->
+                <TabItem x:Name="tabPayroll" Header="Tiền công">
+                    <Grid RowDefinitions="Auto,Auto,*">
+
+                        <!-- Bộ lọc & nút thao tác -->
+                        <Border Grid.Row="0"
+                                Classes="ToolbarBox"
+                                Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <WrapPanel Grid.Column="0" Orientation="Horizontal">
+                                    <StackPanel Margin="0,0,10,4" Width="115">
+                                        <TextBlock Text="Tháng" Classes="FieldLabel"/>
+                                        <ComboBox x:Name="cbPayrollMonth"
+                                                  Classes="FormSelect"
+                                                  PlaceholderText="Chọn tháng">
+                                            <ComboBoxItem Content="Tháng 1"/>
+                                            <ComboBoxItem Content="Tháng 2"/>
+                                            <ComboBoxItem Content="Tháng 3"/>
+                                            <ComboBoxItem Content="Tháng 4"/>
+                                            <ComboBoxItem Content="Tháng 5"/>
+                                            <ComboBoxItem Content="Tháng 6"/>
+                                            <ComboBoxItem Content="Tháng 7"/>
+                                            <ComboBoxItem Content="Tháng 8"/>
+                                            <ComboBoxItem Content="Tháng 9"/>
+                                            <ComboBoxItem Content="Tháng 10"/>
+                                            <ComboBoxItem Content="Tháng 11"/>
+                                            <ComboBoxItem Content="Tháng 12"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,10,4" Width="95">
+                                        <TextBlock Text="Năm" Classes="FieldLabel"/>
+                                        <ComboBox x:Name="cbPayrollYear"
+                                                  Classes="FormSelect"
+                                                  PlaceholderText="Năm">
+                                            <ComboBoxItem Content="2024"/>
+                                            <ComboBoxItem Content="2025"/>
+                                            <ComboBoxItem Content="2026"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,10,4" Width="175">
+                                        <TextBlock Text="Nhân viên" Classes="FieldLabel"/>
+                                        <ComboBox x:Name="cbPayrollEmployee" Classes="FormSelect"/>
+                                    </StackPanel>
+
+                                    <StackPanel Margin="0,0,10,4" Width="155">
+                                        <TextBlock Text="Trạng thái" Classes="FieldLabel"/>
+                                        <ComboBox x:Name="cbPayrollStatus"
+                                                  Classes="FormSelect"
+                                                  SelectedIndex="0">
+                                            <ComboBoxItem Content="Tất cả"/>
+                                            <ComboBoxItem Content="Đã thanh toán"/>
+                                            <ComboBoxItem Content="Chưa thanh toán"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <Button x:Name="btnSearchPayroll"
+                                            Content="Tìm kiếm"
                                             Classes="SecondaryButton"
+                                            Margin="0,20,0,4"
+                                            VerticalAlignment="Bottom"/>
+                                </WrapPanel>
+
+                                <WrapPanel Grid.Column="1"
+                                           Orientation="Horizontal"
+                                           VerticalAlignment="Bottom"
+                                           Margin="8,0,0,4">
+                                    <Button x:Name="btnCalculatePayroll"
+                                            Content="Tính tiền công"
+                                            Classes="SoftButton"
                                             Margin="0,4,8,0"/>
-                                    <Button x:Name="btnCancelAssignment"
-                                            Content="Hủy phân công"
-                                            Classes="DangerButton"
+                                    <Button x:Name="btnViewPayrollDetail"
+                                            Content="Xem chi tiết"
+                                            Classes="SecondaryButton"
+                                            Margin="0,4,8,0"
+                                            Click="OnViewPayrollDetailClick"/>
+                                    <Button x:Name="btnConfirmPayment"
+                                            Content="Xác nhận thanh toán"
+                                            Classes="PrimaryButton"
                                             Margin="0,4,0,0"/>
                                 </WrapPanel>
                             </Grid>
                         </Border>
-                    </Grid>
 
-                    <!-- Bộ lọc danh sách phân công -->
-                    <Border Grid.Row="1"
-                            Classes="ToolbarBox"
-                            Margin="0,0,0,8">
-                        <WrapPanel Orientation="Horizontal">
-                            <StackPanel Margin="0,0,10,4" Width="185">
-                                <TextBlock Text="Từ ngày" Classes="FieldLabel"/>
-                                <DatePicker x:Name="dpShiftFilterFrom"
-                                            Classes="FormDate"/>
-                            </StackPanel>
+                        <!-- 5 KPI Tổng hợp -->
+                        <Grid Grid.Row="1"
+                              ColumnDefinitions="*,*,*,*,*"
+                              Margin="0,0,0,10">
 
-                            <StackPanel Margin="0,0,10,4" Width="185">
-                                <TextBlock Text="Đến ngày" Classes="FieldLabel"/>
-                                <DatePicker x:Name="dpShiftFilterTo"
-                                            Classes="FormDate"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,0,10,4" Width="210">
-                                <TextBlock Text="Nhân viên" Classes="FieldLabel"/>
-                                <ComboBox x:Name="cbShiftFilterEmployee"
-                                          Classes="FormSelect"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,0,10,4" Width="180">
-                                <TextBlock Text="Ca làm" Classes="FieldLabel"/>
-                                <ComboBox x:Name="cbShiftFilterShift"
-                                          Classes="FormSelect"/>
-                            </StackPanel>
-
-                            <Button x:Name="btnSearchShiftAssignment"
-                                    Content="Tìm kiếm"
-                                    Classes="PrimaryButton"
-                                    Margin="0,20,0,4"
-                                    VerticalAlignment="Bottom"/>
-                        </WrapPanel>
-                    </Border>
-
-                    <!-- DataGrid danh sách phân công -->
-                    <DataGrid x:Name="dgShiftAssignments"
-                              Grid.Row="2"
-                              AutoGenerateColumns="False">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Mã phân công" Binding="{ReflectionBinding AssignmentId}" Width="Auto" MinWidth="118"/>
-                            <DataGridTextColumn Header="Ngày làm việc" Binding="{ReflectionBinding WorkDate}" Width="Auto" MinWidth="115"/>
-                            <DataGridTextColumn Header="Mã nhân viên" Binding="{ReflectionBinding EmployeeId}" Width="Auto" MinWidth="112"/>
-                            <DataGridTextColumn Header="Họ và tên" Binding="{ReflectionBinding EmployeeName}" Width="*" MinWidth="150"/>
-                            <DataGridTextColumn Header="Tên ca" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="110"/>
-                            <DataGridTextColumn Header="Giờ bắt đầu" Binding="{ReflectionBinding StartTime}" Width="Auto" MinWidth="108"/>
-                            <DataGridTextColumn Header="Giờ kết thúc" Binding="{ReflectionBinding EndTime}" Width="Auto" MinWidth="110"/>
-                            <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="Auto" MinWidth="130"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </TabItem>
-
-            <!-- TAB 03: QUẢN LÝ CHẤM CÔNG -->
-            <TabItem x:Name="tabAttendance"
-                     Header="Chấm công">
-                <Grid RowDefinitions="Auto,*,Auto"
-                      Margin="0,6,0,0">
-
-                    <!-- Bộ lọc chấm công -->
-                    <Border Grid.Row="0"
-                            Classes="ToolbarBox"
-                            Margin="0,0,0,8">
-                        <WrapPanel Orientation="Horizontal">
-                            <StackPanel Margin="0,0,10,4" Width="185">
-                                <TextBlock Text="Từ ngày" Classes="FieldLabel"/>
-                                <DatePicker x:Name="dpAttendanceFrom"
-                                            Classes="FormDate"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,0,10,4" Width="185">
-                                <TextBlock Text="Đến ngày" Classes="FieldLabel"/>
-                                <DatePicker x:Name="dpAttendanceTo"
-                                            Classes="FormDate"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,0,10,4" Width="210">
-                                <TextBlock Text="Nhân viên" Classes="FieldLabel"/>
-                                <ComboBox x:Name="cbAttendanceEmployee"
-                                          Classes="FormSelect"/>
-                            </StackPanel>
-
-                            <StackPanel Margin="0,0,10,4" Width="190">
-                                <TextBlock Text="Trạng thái chấm công" Classes="FieldLabel"/>
-                                <ComboBox x:Name="cbAttendanceStatus"
-                                          Classes="FormSelect"
-                                          SelectedIndex="0">
-                                    <ComboBoxItem Content="Tất cả trạng thái"/>
-                                    <ComboBoxItem Content="Đúng giờ"/>
-                                    <ComboBoxItem Content="Đi muộn"/>
-                                    <ComboBoxItem Content="Về sớm"/>
-                                    <ComboBoxItem Content="Vắng mặt"/>
-                                    <ComboBoxItem Content="Đã điều chỉnh"/>
-                                </ComboBox>
-                            </StackPanel>
-
-                            <Button x:Name="btnSearchAttendance"
-                                    Content="Tìm kiếm"
-                                    Classes="PrimaryButton"
-                                    Margin="0,20,0,4"
-                                    VerticalAlignment="Bottom"/>
-                        </WrapPanel>
-                    </Border>
-
-                    <!-- DataGrid chấm công -->
-                    <DataGrid x:Name="dgAttendances"
-                              Grid.Row="1"
-                              AutoGenerateColumns="False"
-                              Margin="0,0,0,8">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Mã chấm công" Binding="{ReflectionBinding AttendanceId}" Width="Auto" MinWidth="105"/>
-                            <DataGridTextColumn Header="Ngày làm việc" Binding="{ReflectionBinding WorkDate}" Width="Auto" MinWidth="105"/>
-                            <DataGridTextColumn Header="Mã nhân viên" Binding="{ReflectionBinding EmployeeId}" Width="Auto" MinWidth="95"/>
-                            <DataGridTextColumn Header="Họ và tên" Binding="{ReflectionBinding EmployeeName}" Width="Auto" MinWidth="145"/>
-                            <DataGridTextColumn Header="Ca làm" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="95"/>
-                            <DataGridTextColumn Header="Giờ bắt đầu theo lịch" Binding="{ReflectionBinding ScheduledStart}" Width="Auto" MinWidth="145"/>
-                            <DataGridTextColumn Header="Giờ kết thúc theo lịch" Binding="{ReflectionBinding ScheduledEnd}" Width="Auto" MinWidth="150"/>
-                            <DataGridTextColumn Header="Giờ vào thực tế" Binding="{ReflectionBinding ActualCheckIn}" Width="Auto" MinWidth="115"/>
-                            <DataGridTextColumn Header="Giờ ra thực tế" Binding="{ReflectionBinding ActualCheckOut}" Width="Auto" MinWidth="115"/>
-                            <DataGridTextColumn Header="Tổng giờ làm" Binding="{ReflectionBinding TotalHours}" Width="Auto" MinWidth="100"/>
-                            <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="Auto" MinWidth="115"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-
-                    <!-- Khu vực điều chỉnh chấm công -->
-                    <Border Grid.Row="2"
-                            Classes="PanelBox"
-                            Padding="12,10">
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="Điều chỉnh dữ liệu chấm công"
-                                       Classes="SectionTitle"
-                                       Margin="0,0,0,2"/>
-
-                            <Grid ColumnDefinitions="*,155,155"
-                                  Margin="0,0,0,4">
-                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                    <TextBlock Text="Nhân viên được chọn" Classes="FieldLabel"/>
-                                    <TextBox x:Name="txtSelectedAttendanceInfo"
-                                             Classes="FormInput ReadOnlyInput"
-                                             IsReadOnly="True"
-                                             PlaceholderText="Chưa chọn bản ghi chấm công"/>
+                            <Border Grid.Column="0" Classes="KpiCard" Margin="0,0,8,0" Padding="12,10">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Tổng nhân viên" Classes="KpiLabel"/>
+                                    <TextBlock x:Name="txtTotalEmployeesCount"
+                                               Text="0 nhân viên"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               Foreground="#0F172A"/>
                                 </StackPanel>
+                            </Border>
 
-                                <StackPanel Grid.Column="1" Margin="0,0,10,0">
-                                    <TextBlock Text="Giờ vào thực tế" Classes="FieldLabel"/>
-                                    <TimePicker x:Name="tpAdjustCheckIn"
-                                                Classes="FormTime"/>
+                            <Border Grid.Column="1" Classes="KpiCard" Margin="0,0,8,0" Padding="12,10">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Tổng số giờ làm" Classes="KpiLabel"/>
+                                    <TextBlock x:Name="txtTotalWorkHours"
+                                               Text="0 giờ"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               Foreground="#0F172A"/>
                                 </StackPanel>
+                            </Border>
 
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Giờ ra thực tế" Classes="FieldLabel"/>
-                                    <TimePicker x:Name="tpAdjustCheckOut"
-                                                Classes="FormTime"/>
+                            <Border Grid.Column="2" Classes="KpiCard" Margin="0,0,8,0" Padding="12,10">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Tổng tiền công" Classes="KpiLabel"/>
+                                    <TextBlock x:Name="txtTotalPayrollAmount"
+                                               Text="0 VNĐ"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               Foreground="#24568C"/>
                                 </StackPanel>
-                            </Grid>
+                            </Border>
 
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                    <TextBlock Text="Lý do điều chỉnh" Classes="FieldLabel"/>
-                                    <TextBox x:Name="txtAdjustReason"
-                                             Classes="FormInput"
-                                             PlaceholderText="Nhập lý do điều chỉnh giờ chấm công..."/>
+                            <Border Grid.Column="3" Classes="KpiCard" Margin="0,0,8,0" Padding="12,10">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Đã thanh toán" Classes="KpiLabel"/>
+                                    <TextBlock x:Name="txtTotalPaidAmount"
+                                               Text="0 VNĐ"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               Foreground="#15803D"/>
                                 </StackPanel>
+                            </Border>
 
-                                <StackPanel Grid.Column="1"
-                                            Orientation="Horizontal"
-                                            Spacing="8"
-                                            VerticalAlignment="Bottom">
-                                    <Button x:Name="btnSaveAttendanceAdjust"
-                                            Content="Lưu điều chỉnh"
-                                            Classes="PrimaryButton"/>
-                                    <Button x:Name="btnCancelAttendanceAdjust"
-                                            Content="Hủy"
-                                            Classes="SecondaryButton"/>
+                            <Border Grid.Column="4" Classes="KpiCard" Padding="12,10">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Chưa thanh toán" Classes="KpiLabel"/>
+                                    <TextBlock x:Name="txtTotalUnpaidAmount"
+                                               Text="0 VNĐ"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               Foreground="#B83227"/>
                                 </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </TabItem>
-
-            <!-- TAB 04: QUẢN LÝ TIỀN CÔNG -->
-            <TabItem x:Name="tabPayroll"
-                     Header="Tiền công">
-                <Grid RowDefinitions="Auto,*,Auto,190"
-                      Margin="0,6,0,0">
-
-                    <!-- Bộ lọc và các nút thao tác -->
-                    <Border Grid.Row="0"
-                            Classes="ToolbarBox"
-                            Margin="0,0,0,8">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <WrapPanel Grid.Column="0"
-                                       Orientation="Horizontal">
-                                <StackPanel Margin="0,0,10,4" Width="115">
-                                    <TextBlock Text="Tháng" Classes="FieldLabel"/>
-                                    <ComboBox x:Name="cbPayrollMonth"
-                                              Classes="FormSelect"
-                                              PlaceholderText="Chọn tháng">
-                                        <ComboBoxItem Content="Tháng 1"/>
-                                        <ComboBoxItem Content="Tháng 2"/>
-                                        <ComboBoxItem Content="Tháng 3"/>
-                                        <ComboBoxItem Content="Tháng 4"/>
-                                        <ComboBoxItem Content="Tháng 5"/>
-                                        <ComboBoxItem Content="Tháng 6"/>
-                                        <ComboBoxItem Content="Tháng 7"/>
-                                        <ComboBoxItem Content="Tháng 8"/>
-                                        <ComboBoxItem Content="Tháng 9"/>
-                                        <ComboBoxItem Content="Tháng 10"/>
-                                        <ComboBoxItem Content="Tháng 11"/>
-                                        <ComboBoxItem Content="Tháng 12"/>
-                                    </ComboBox>
-                                </StackPanel>
-
-                                <StackPanel Margin="0,0,10,4" Width="100">
-                                    <TextBlock Text="Năm" Classes="FieldLabel"/>
-                                    <ComboBox x:Name="cbPayrollYear"
-                                              Classes="FormSelect"
-                                              PlaceholderText="Chọn năm">
-                                        <ComboBoxItem Content="2024"/>
-                                        <ComboBoxItem Content="2025"/>
-                                        <ComboBoxItem Content="2026"/>
-                                    </ComboBox>
-                                </StackPanel>
-
-                                <StackPanel Margin="0,0,10,4" Width="205">
-                                    <TextBlock Text="Nhân viên" Classes="FieldLabel"/>
-                                    <ComboBox x:Name="cbPayrollEmployee"
-                                              Classes="FormSelect"/>
-                                </StackPanel>
-
-                                <StackPanel Margin="0,0,10,4" Width="165">
-                                    <TextBlock Text="Trạng thái thanh toán" Classes="FieldLabel"/>
-                                    <ComboBox x:Name="cbPayrollStatus"
-                                              Classes="FormSelect"
-                                              SelectedIndex="0">
-                                        <ComboBoxItem Content="Tất cả"/>
-                                        <ComboBoxItem Content="Đã thanh toán"/>
-                                        <ComboBoxItem Content="Chưa thanh toán"/>
-                                    </ComboBox>
-                                </StackPanel>
-                            </WrapPanel>
-
-                            <WrapPanel Grid.Column="1"
-                                       Orientation="Horizontal"
-                                       VerticalAlignment="Bottom">
-                                <Button x:Name="btnSearchPayroll"
-                                        Content="Tìm kiếm"
-                                        Classes="SecondaryButton"
-                                        Margin="0,4,8,4"/>
-                                <Button x:Name="btnCalculatePayroll"
-                                        Content="Tính tiền công"
-                                        Classes="PrimaryButton"
-                                        Margin="0,4,8,4"/>
-                                <Button x:Name="btnViewPayrollDetail"
-                                        Content="Xem chi tiết"
-                                        Classes="SecondaryButton"
-                                        Margin="0,4,8,4"/>
-                                <Button x:Name="btnConfirmPayment"
-                                        Content="Xác nhận thanh toán"
-                                        Classes="PrimaryButton"
-                                        Margin="0,4,0,4"/>
-                            </WrapPanel>
+                            </Border>
                         </Grid>
-                    </Border>
 
-                    <!-- DataGrid tiền công tổng hợp từng nhân viên -->
-                    <DataGrid x:Name="dgPayroll"
-                              Grid.Row="1"
-                              AutoGenerateColumns="False"
-                              Margin="0,0,0,8">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Mã nhân viên" Binding="{ReflectionBinding EmployeeId}" Width="Auto" MinWidth="112"/>
-                            <DataGridTextColumn Header="Họ và tên" Binding="{ReflectionBinding EmployeeName}" Width="*" MinWidth="150"/>
-                            <DataGridTextColumn Header="Tổng số ca làm" Binding="{ReflectionBinding TotalShifts}" Width="Auto" MinWidth="125"/>
-                            <DataGridTextColumn Header="Tổng số giờ làm thực tế" Binding="{ReflectionBinding TotalHours}" Width="Auto" MinWidth="170"/>
-                            <DataGridTextColumn Header="Mức lương theo giờ" Binding="{ReflectionBinding HourlyRate}" Width="Auto" MinWidth="150"/>
-                            <DataGridTextColumn Header="Tổng tiền công" Binding="{ReflectionBinding TotalPay}" Width="Auto" MinWidth="145"/>
-                            <DataGridTextColumn Header="Trạng thái thanh toán" Binding="{ReflectionBinding PaymentStatus}" Width="Auto" MinWidth="160"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
+                        <!-- Bảng tổng hợp trái + Drawer chi tiết bên phải -->
+                        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                            <Border Grid.Column="0" Classes="DataGridHost">
+                                <DataGrid x:Name="dgPayroll"
+                                          AutoGenerateColumns="False"
+                                          SelectionChanged="OnPayrollSelectionChanged">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Mã NV" Binding="{ReflectionBinding EmployeeId}" Width="Auto" MinWidth="78"/>
+                                        <DataGridTextColumn Header="Họ và tên" Binding="{ReflectionBinding EmployeeName}" Width="*" MinWidth="135"/>
+                                        <DataGridTextColumn Header="Số ca" Binding="{ReflectionBinding TotalShifts}" Width="Auto" MinWidth="68"/>
+                                        <DataGridTextColumn Header="Tổng giờ làm" Binding="{ReflectionBinding TotalHours}" Width="Auto" MinWidth="105"/>
+                                        <DataGridTextColumn Header="Lương/giờ" Binding="{ReflectionBinding HourlyRate}" Width="Auto" MinWidth="105"/>
+                                        <DataGridTextColumn Header="Tổng tiền công" Binding="{ReflectionBinding TotalPay}" Width="Auto" MinWidth="125"/>
+                                        <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding PaymentStatus}" Width="Auto" MinWidth="130"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
 
-                    <!-- Khu vực tổng hợp (TextBlock thông thường, không dùng Card) -->
-                    <Border Grid.Row="2"
-                            Classes="ToolbarBox"
-                            Background="#F8FAFC"
-                            Margin="0,0,0,8">
-                        <WrapPanel Orientation="Horizontal">
-                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,24,2">
-                                <TextBlock Text="Tổng số nhân viên:" Classes="SummaryLabel"/>
-                                <TextBlock x:Name="txtTotalEmployeesCount" Text="0 nhân viên" Classes="SummaryValue"/>
-                            </StackPanel>
+                            <Border x:Name="panelPayrollDetail"
+                                    Grid.Column="1"
+                                    Width="390"
+                                    Classes="DrawerBox"
+                                    Margin="12,0,0,0">
+                                <Grid RowDefinitions="Auto,*">
+                                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                        <StackPanel Grid.Column="0" Spacing="2">
+                                            <TextBlock Text="Chi tiết các ca làm" Classes="SectionTitle"/>
+                                            <TextBlock x:Name="txtPayrollDetailEmployee"
+                                                       Text="(Chưa chọn nhân viên)"
+                                                       Foreground="#24568C"
+                                                       FontSize="12.5"
+                                                       FontWeight="SemiBold"/>
+                                        </StackPanel>
 
-                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,24,2">
-                                <TextBlock Text="Tổng số giờ làm:" Classes="SummaryLabel"/>
-                                <TextBlock x:Name="txtTotalWorkHours" Text="0 giờ" Classes="SummaryValue"/>
-                            </StackPanel>
+                                        <Button Grid.Column="1"
+                                                x:Name="btnClosePayrollDetail"
+                                                Classes="IconGhostButton"
+                                                ToolTip.Tip="Đóng bảng chi tiết"
+                                                Click="OnClosePayrollDetailClick">
+                                            <PathIcon Width="12" Height="12"
+                                                      Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+                                        </Button>
+                                    </Grid>
 
-                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,24,2">
-                                <TextBlock Text="Tổng tiền công toàn bộ:" Classes="SummaryLabel"/>
-                                <TextBlock x:Name="txtTotalPayrollAmount" Text="0 VNĐ" Classes="SummaryValue" Foreground="#24568C"/>
-                            </StackPanel>
-
-                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,24,2">
-                                <TextBlock Text="Tổng tiền đã thanh toán:" Classes="SummaryLabel"/>
-                                <TextBlock x:Name="txtTotalPaidAmount" Text="0 VNĐ" Classes="SummaryValue"/>
-                            </StackPanel>
-
-                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,2">
-                                <TextBlock Text="Tổng tiền chưa thanh toán:" Classes="SummaryLabel"/>
-                                <TextBlock x:Name="txtTotalUnpaidAmount" Text="0 VNĐ" Classes="SummaryValue" Foreground="#B83227"/>
-                            </StackPanel>
-                        </WrapPanel>
-                    </Border>
-
-                    <!-- Khu vực chi tiết các ca làm của nhân viên được chọn -->
-                    <Border Grid.Row="3"
-                            Classes="PanelBox">
-                        <Grid RowDefinitions="Auto,*">
-                            <StackPanel Grid.Row="0"
-                                        Orientation="Horizontal"
-                                        Spacing="6"
-                                        Margin="0,0,0,6">
-                                <TextBlock Text="Chi tiết các ca làm của nhân viên:"
-                                           Classes="SectionTitle"
-                                           Margin="0"/>
-                                <TextBlock x:Name="txtPayrollDetailEmployee"
-                                           Text="(Chưa chọn nhân viên)"
-                                           Foreground="#222222"
-                                           FontWeight="SemiBold"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-
-                            <DataGrid x:Name="dgPayrollDetails"
-                                      Grid.Row="1"
-                                      AutoGenerateColumns="False">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Ngày làm việc" Binding="{ReflectionBinding WorkDate}" Width="125"/>
-                                    <DataGridTextColumn Header="Ca làm" Binding="{ReflectionBinding ShiftName}" Width="140"/>
-                                    <DataGridTextColumn Header="Giờ làm thực tế" Binding="{ReflectionBinding TimeRange}" Width="155"/>
-                                    <DataGridTextColumn Header="Số giờ làm" Binding="{ReflectionBinding Hours}" Width="115"/>
-                                    <DataGridTextColumn Header="Mức lương/giờ" Binding="{ReflectionBinding HourlyRate}" Width="140"/>
-                                    <DataGridTextColumn Header="Tiền công" Binding="{ReflectionBinding Amount}" Width="*"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Grid>
-                    </Border>
-                </Grid>
-            </TabItem>
-
-            <!-- TAB 05: TÀI KHOẢN CÁ NHÂN -->
-            <TabItem x:Name="tabAccount"
-                     Header="Tài khoản">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled"
-                              Margin="0,6,0,0">
-                    <Grid ColumnDefinitions="1.45*,*"
-                          VerticalAlignment="Top">
-
-                        <!-- Thông tin người quản lý đang đăng nhập -->
-                        <Border Grid.Column="0"
-                                Classes="PanelBox"
-                                Margin="0,0,12,0">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Thông tin tài khoản cá nhân"
-                                           Classes="SectionTitle"/>
-
-                                <Grid ColumnDefinitions="*,*"
-                                      RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-
-                                    <!-- Hàng 1: Mã tài khoản & Vai trò (không cho phép thay đổi) -->
-                                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,12,10">
-                                        <TextBlock Text="Mã tài khoản" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtAccountId"
-                                                 Classes="FormInput ReadOnlyInput"
-                                                 IsReadOnly="True"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
-                                        <TextBlock Text="Vai trò" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtAccountRole"
-                                                 Classes="FormInput ReadOnlyInput"
-                                                 IsReadOnly="True"/>
-                                    </StackPanel>
-
-                                    <!-- Hàng 2 -->
-                                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,12,10">
-                                        <TextBlock Text="Tên đăng nhập" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtAccountUsername"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Tên đăng nhập"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,10">
-                                        <TextBlock Text="Họ và tên" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtAccountFullName"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Nhập họ và tên"/>
-                                    </StackPanel>
-
-                                    <!-- Hàng 3 -->
-                                    <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,12,10">
-                                        <TextBlock Text="Ngày sinh" Classes="FieldLabel"/>
-                                        <DatePicker x:Name="dpAccountBirthDate"
-                                                    Classes="FormDate"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,10">
-                                        <TextBlock Text="Giới tính" Classes="FieldLabel"/>
-                                        <ComboBox x:Name="cbAccountGender"
-                                                  Classes="FormSelect"
-                                                  PlaceholderText="Chọn giới tính">
-                                            <ComboBoxItem Content="Nam"/>
-                                            <ComboBoxItem Content="Nữ"/>
-                                            <ComboBoxItem Content="Khác"/>
-                                        </ComboBox>
-                                    </StackPanel>
-
-                                    <!-- Hàng 4 -->
-                                    <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,12,10">
-                                        <TextBlock Text="Số điện thoại" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtAccountPhone"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Nhập số điện thoại"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,0,0,10">
-                                        <TextBlock Text="Email" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtAccountEmail"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Nhập địa chỉ email"/>
-                                    </StackPanel>
-
-                                    <!-- Hàng 5 -->
-                                    <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,4">
-                                        <TextBlock Text="Địa chỉ" Classes="FieldLabel"/>
-                                        <TextBox x:Name="txtAccountAddress"
-                                                 Classes="FormInput"
-                                                 PlaceholderText="Nhập địa chỉ liên hệ"/>
-                                    </StackPanel>
+                                    <Border Grid.Row="1" Classes="DataGridHost">
+                                        <DataGrid x:Name="dgPayrollDetails"
+                                                  AutoGenerateColumns="False">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Ngày" Binding="{ReflectionBinding WorkDate}" Width="Auto" MinWidth="88"/>
+                                                <DataGridTextColumn Header="Ca làm" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="78"/>
+                                                <DataGridTextColumn Header="Giờ thực tế" Binding="{ReflectionBinding TimeRange}" Width="Auto" MinWidth="98"/>
+                                                <DataGridTextColumn Header="Giờ" Binding="{ReflectionBinding Hours}" Width="Auto" MinWidth="62"/>
+                                                <DataGridTextColumn Header="Tiền công" Binding="{ReflectionBinding Amount}" Width="*" MinWidth="95"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </Border>
                                 </Grid>
-
-                                <StackPanel Orientation="Horizontal"
-                                            HorizontalAlignment="Right"
-                                            Spacing="8"
-                                            Margin="0,4,0,0">
-                                    <Button x:Name="btnRefreshAccountInfo"
-                                            Content="Làm mới"
-                                            Classes="SecondaryButton"/>
-                                    <Button x:Name="btnSaveAccountInfo"
-                                            Content="Lưu thông tin"
-                                            Classes="PrimaryButton"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Khu vực đổi mật khẩu -->
-                        <Border Grid.Column="1"
-                                Classes="PanelBox"
-                                VerticalAlignment="Top">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Đổi mật khẩu"
-                                           Classes="SectionTitle"/>
-
-                                <StackPanel>
-                                    <TextBlock Text="Mật khẩu hiện tại" Classes="FieldLabel"/>
-                                    <TextBox x:Name="txtCurrentPassword"
-                                             Classes="FormInput"
-                                             PasswordChar="*"
-                                             PlaceholderText="Nhập mật khẩu hiện tại"/>
-                                </StackPanel>
-
-                                <StackPanel>
-                                    <TextBlock Text="Mật khẩu mới" Classes="FieldLabel"/>
-                                    <TextBox x:Name="txtNewPassword"
-                                             Classes="FormInput"
-                                             PasswordChar="*"
-                                             PlaceholderText="Nhập mật khẩu mới"/>
-                                </StackPanel>
-
-                                <StackPanel>
-                                    <TextBlock Text="Xác nhận mật khẩu mới" Classes="FieldLabel"/>
-                                    <TextBox x:Name="txtConfirmNewPassword"
-                                             Classes="FormInput"
-                                             PasswordChar="*"
-                                             PlaceholderText="Nhập lại mật khẩu mới"/>
-                                </StackPanel>
-
-                                <Button x:Name="btnChangePassword"
-                                        Content="Đổi mật khẩu"
-                                        Classes="PrimaryButton"
-                                        HorizontalAlignment="Right"
-                                        Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
+                            </Border>
+                        </Grid>
                     </Grid>
-                </ScrollViewer>
-            </TabItem>
-        </TabControl>
+                </TabItem>
 
-        <!-- Thanh trạng thái -->
-        <Border Grid.Row="2"
-                Background="#E8ECF0"
-                BorderBrush="#D0D7DE"
-                BorderThickness="0,1,0,0"
-                Padding="16,6">
-            <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Grid.Column="1"
-                            Orientation="Horizontal"
-                            Spacing="6"
-                            VerticalAlignment="Center">
-                    <TextBlock Text="Ngày hiện tại:"
-                               Foreground="#444444"
-                               FontSize="12"/>
-                    <TextBlock x:Name="txtCurrentDate"
-                               Text=""
-                               Foreground="#222222"
-                               FontSize="12"/>
-                </StackPanel>
-            </Grid>
-        </Border>
+                <!-- TAB 05: TÀI KHOẢN CÁ NHÂN -->
+                <TabItem x:Name="tabAccount" Header="Tài khoản">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <Grid ColumnDefinitions="1.4*,*"
+                              VerticalAlignment="Top">
+
+                            <!-- Thông tin cá nhân quản lý -->
+                            <Border Grid.Column="0"
+                                    Classes="PanelBox"
+                                    Margin="0,0,12,0">
+                                <StackPanel Spacing="12">
+                                    <TextBlock Text="Thông tin tài khoản cá nhân" Classes="SectionTitle"/>
+
+                                    <Grid ColumnDefinitions="*,*"
+                                          RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+
+                                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,10">
+                                            <TextBlock Text="Mã tài khoản" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtAccountId"
+                                                     Classes="FormInput ReadOnlyInput"
+                                                     IsReadOnly="True"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
+                                            <TextBlock Text="Vai trò" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtAccountRole"
+                                                     Classes="FormInput ReadOnlyInput"
+                                                     IsReadOnly="True"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,10,10">
+                                            <TextBlock Text="Tên đăng nhập" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtAccountUsername"
+                                                     Classes="FormInput"
+                                                     PlaceholderText="Tên đăng nhập"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,10">
+                                            <TextBlock Text="Họ và tên" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtAccountFullName"
+                                                     Classes="FormInput"
+                                                     PlaceholderText="Nhập họ và tên"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,10,10">
+                                            <TextBlock Text="Ngày sinh" Classes="FieldLabel"/>
+                                            <DatePicker x:Name="dpAccountBirthDate" Classes="FormDate"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,10">
+                                            <TextBlock Text="Giới tính" Classes="FieldLabel"/>
+                                            <ComboBox x:Name="cbAccountGender"
+                                                      Classes="FormSelect"
+                                                      PlaceholderText="Chọn giới tính">
+                                                <ComboBoxItem Content="Nam"/>
+                                                <ComboBoxItem Content="Nữ"/>
+                                                <ComboBoxItem Content="Khác"/>
+                                            </ComboBox>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,10,10">
+                                            <TextBlock Text="Số điện thoại" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtAccountPhone"
+                                                     Classes="FormInput"
+                                                     PlaceholderText="Nhập số điện thoại"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,0,0,10">
+                                            <TextBlock Text="Email" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtAccountEmail"
+                                                     Classes="FormInput"
+                                                     PlaceholderText="Nhập địa chỉ email"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2">
+                                            <TextBlock Text="Địa chỉ" Classes="FieldLabel"/>
+                                            <TextBox x:Name="txtAccountAddress"
+                                                     Classes="FormInput"
+                                                     PlaceholderText="Nhập địa chỉ liên hệ"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <StackPanel Orientation="Horizontal"
+                                                HorizontalAlignment="Right"
+                                                Spacing="8">
+                                        <Button x:Name="btnRefreshAccountInfo"
+                                                Content="Làm mới"
+                                                Classes="SecondaryButton"/>
+                                        <Button x:Name="btnSaveAccountInfo"
+                                                Content="Lưu thông tin"
+                                                Classes="PrimaryButton"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Đổi mật khẩu -->
+                            <Border Grid.Column="1"
+                                    Classes="PanelBox"
+                                    VerticalAlignment="Top">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="Đổi mật khẩu" Classes="SectionTitle"/>
+
+                                    <StackPanel>
+                                        <TextBlock Text="Mật khẩu hiện tại" Classes="FieldLabel"/>
+                                        <TextBox x:Name="txtCurrentPassword"
+                                                 Classes="FormInput"
+                                                 PasswordChar="*"
+                                                 PlaceholderText="Nhập mật khẩu hiện tại"/>
+                                    </StackPanel>
+
+                                    <StackPanel>
+                                        <TextBlock Text="Mật khẩu mới" Classes="FieldLabel"/>
+                                        <TextBox x:Name="txtNewPassword"
+                                                 Classes="FormInput"
+                                                 PasswordChar="*"
+                                                 PlaceholderText="Nhập mật khẩu mới"/>
+                                    </StackPanel>
+
+                                    <StackPanel>
+                                        <TextBlock Text="Xác nhận mật khẩu mới" Classes="FieldLabel"/>
+                                        <TextBox x:Name="txtConfirmNewPassword"
+                                                 Classes="FormInput"
+                                                 PasswordChar="*"
+                                                 PlaceholderText="Nhập lại mật khẩu mới"/>
+                                    </StackPanel>
+
+                                    <CheckBox x:Name="chkShowAccountPassword"
+                                              Content="Hiện mật khẩu"
+                                              FontSize="12.5"
+                                              IsCheckedChanged="OnShowAccountPasswordChanged"/>
+
+                                    <Button x:Name="btnChangePassword"
+                                            Content="Đổi mật khẩu"
+                                            Classes="PrimaryButton"
+                                            HorizontalAlignment="Right"
+                                            Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+
+            <!-- Thanh trạng thái đáy -->
+            <Border Grid.Row="2"
+                    Background="#FFFFFF"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="0,1,0,0"
+                    Padding="20,6">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                VerticalAlignment="Center">
+                        <Border Width="7"
+                                Height="7"
+                                CornerRadius="4"
+                                Background="#22C55E"
+                                VerticalAlignment="Center"/>
+                        <TextBlock x:Name="txtStatusMessage"
+                                   Text="Sẵn sàng"
+                                   Foreground="#475569"
+                                   FontSize="12"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="1"
+                               x:Name="txtStatusHint"
+                               Text="Chế độ xem trước giao diện"
+                               Foreground="#94A3B8"
+                               FontSize="11.5"
+                               VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </Window>
