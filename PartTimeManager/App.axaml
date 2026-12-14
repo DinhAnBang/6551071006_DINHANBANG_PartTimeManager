@@ -95,5 +95,52 @@
         <Style Selector="DataGridColumnHeader:pointerover /template/ Border#HeaderBorder">
             <Setter Property="Background" Value="#F1F5F9"/>
         </Style>
+
+        <!-- Clickable Sidebar Account Card -->
+        <Style Selector="Button.SidebarProfileButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.SidebarProfileButton:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1B3A5A"/>
+        </Style>
+
+        <!-- Facebook-style Profile Page -->
+        <Style Selector="Border.ProfileCard">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+        </Style>
+
+        <Style Selector="Border.ProfileCover">
+            <Setter Property="Height" Value="140"/>
+            <Setter Property="CornerRadius" Value="10,10,0,0"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#16324F" Offset="0"/>
+                    <GradientStop Color="#24568C" Offset="0.55"/>
+                    <GradientStop Color="#3B82F6" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter>
+        </Style>
+
+        <Style Selector="TextBlock.IntroLabel">
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="FontSize" Value="11.5"/>
+        </Style>
+
+        <Style Selector="TextBlock.IntroValue">
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
     </Application.Styles>
 </Application>

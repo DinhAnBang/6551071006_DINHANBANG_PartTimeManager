@@ -13,6 +13,11 @@ public static class UiHelper
     public static readonly IBrush PaidStatusBrush = Brush.Parse("#15803D");
     public static readonly IBrush UnpaidStatusBrush = Brush.Parse("#B45309");
     public static readonly IBrush NeutralStatusBrush = Brush.Parse("#64748B");
+    public static readonly IBrush SidebarActiveBorderBrush = Brush.Parse("#60A5FA");
+    public static readonly IBrush SidebarDefaultBorderBrush = Brush.Parse("#22466B");
+
+    public static string DisplayOrUnset(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? "Chưa cập nhật" : value;
 
     public static void SetStatusMessage(TextBlock label, Border dot, string message, bool isError = false)
     {
