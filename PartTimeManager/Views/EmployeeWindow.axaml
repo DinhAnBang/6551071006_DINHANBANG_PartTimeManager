@@ -50,6 +50,7 @@
             <Setter Property="Foreground" Value="#64748B"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
         <Style Selector="TextBlock.KpiValue">
@@ -339,29 +340,6 @@
             </Setter>
         </Style>
 
-        <!-- DataGrid -->
-        <Style Selector="DataGrid">
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
-            <Setter Property="HorizontalGridLinesBrush" Value="#EEF2F6"/>
-            <Setter Property="HeadersVisibility" Value="Column"/>
-            <Setter Property="IsReadOnly" Value="True"/>
-            <Setter Property="SelectionMode" Value="Single"/>
-            <Setter Property="CanUserReorderColumns" Value="False"/>
-            <Setter Property="CanUserResizeColumns" Value="True"/>
-            <Setter Property="RowHeight" Value="34"/>
-            <Setter Property="FontSize" Value="13"/>
-        </Style>
-
-        <Style Selector="DataGridColumnHeader">
-            <Setter Property="Background" Value="#F8FAFC"/>
-            <Setter Property="Foreground" Value="#475569"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="MinHeight" Value="36"/>
-            <Setter Property="Padding" Value="10,0"/>
-        </Style>
     </Window.Styles>
 
     <Grid ColumnDefinitions="222,*">
@@ -526,7 +504,8 @@
                         </Grid>
 
                         <Button x:Name="btnLogout"
-                                Classes="SidebarLogout">
+                                Classes="SidebarLogout"
+                                Click="OnLogoutClick">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <PathIcon Width="14" Height="14"
                                           Data="M16,17V14H9V10H16V7L21,12L16,17M14,2A2,2 0 0,1 16,4V6H14V4H5V20H14V18H16V20A2,2 0 0,1 14,22H5A2,2 0 0,1 3,20V4A2,2 0 0,1 5,2H14Z"/>
@@ -676,20 +655,22 @@
                                         <TextBlock Text="Danh sách ca làm hôm nay" Classes="SectionTitle"/>
                                         <TextBlock Text="Nhấp chọn một ca bên dưới để xem chi tiết và thực hiện chấm công"
                                                    Foreground="#64748B"
-                                                   FontSize="12"/>
+                                                   FontSize="12"
+                                                   TextWrapping="Wrap"/>
                                     </StackPanel>
 
                                     <Border Grid.Row="1" Classes="DataGridHost">
                                         <DataGrid x:Name="dgTodayShifts"
-                                                  AutoGenerateColumns="False">
+                                                  AutoGenerateColumns="False"
+                                                  SelectionChanged="OnTodayShiftSelectionChanged">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="Mã PC" Binding="{ReflectionBinding AssignmentId}" Width="Auto" MinWidth="78"/>
-                                                <DataGridTextColumn Header="Tên ca" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="95"/>
-                                                <DataGridTextColumn Header="Bắt đầu" Binding="{ReflectionBinding ScheduledStart}" Width="Auto" MinWidth="78"/>
-                                                <DataGridTextColumn Header="Kết thúc" Binding="{ReflectionBinding ScheduledEnd}" Width="Auto" MinWidth="78"/>
-                                                <DataGridTextColumn Header="Vào thực tế" Binding="{ReflectionBinding ActualCheckIn}" Width="Auto" MinWidth="92"/>
-                                                <DataGridTextColumn Header="Ra thực tế" Binding="{ReflectionBinding ActualCheckOut}" Width="Auto" MinWidth="90"/>
-                                                <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="*" MinWidth="125"/>
+                                                <DataGridTextColumn Header="Mã PC" Binding="{ReflectionBinding AssignmentId}" Width="Auto" MinWidth="70"/>
+                                                <DataGridTextColumn Header="Tên ca" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="78"/>
+                                                <DataGridTextColumn Header="Bắt đầu" Binding="{ReflectionBinding ScheduledStart}" Width="Auto" MinWidth="76"/>
+                                                <DataGridTextColumn Header="Kết thúc" Binding="{ReflectionBinding ScheduledEnd}" Width="Auto" MinWidth="80"/>
+                                                <DataGridTextColumn Header="Vào thực tế" Binding="{ReflectionBinding ActualCheckIn}" Width="Auto" MinWidth="94"/>
+                                                <DataGridTextColumn Header="Ra thực tế" Binding="{ReflectionBinding ActualCheckOut}" Width="Auto" MinWidth="88"/>
+                                                <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="*" MinWidth="112"/>
                                             </DataGrid.Columns>
                                         </DataGrid>
                                     </Border>
@@ -791,7 +772,8 @@
                                                 x:Name="btnCheckIn"
                                                 Classes="CheckInActionButton"
                                                 HorizontalAlignment="Stretch"
-                                                Margin="0,0,8,0">
+                                                Margin="0,0,8,0"
+                                                Click="OnCheckInClick">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
                                                 <PathIcon Width="15" Height="15"
                                                           Data="M11,7L9.6,8.4L12.2,11H2V13H12.2L9.6,15.6L11,17L16,12L11,7M20,19H12V21H20C21.1,21 22,20.1 22,19V5C22,3.9 21.1,3 20,3H12V5H20V19Z"/>
@@ -802,7 +784,8 @@
                                         <Button Grid.Column="1"
                                                 x:Name="btnCheckOut"
                                                 Classes="CheckOutActionButton"
-                                                HorizontalAlignment="Stretch">
+                                                HorizontalAlignment="Stretch"
+                                                Click="OnCheckOutClick">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
                                                 <PathIcon Width="15" Height="15"
                                                           Data="M16,17V14H9V10H16V7L21,12L16,17M14,2A2,2 0 0,1 16,4V6H14V4H5V20H14V18H16V20A2,2 0 0,1 14,22H5A2,2 0 0,1 3,20V4A2,2 0 0,1 5,2H14Z"/>
@@ -840,25 +823,22 @@
                                         <TextBlock Text="Ca làm" Classes="FieldLabel"/>
                                         <ComboBox x:Name="cbScheduleShiftFilter"
                                                   Classes="FormSelect"
-                                                  SelectedIndex="0">
-                                            <ComboBoxItem Content="Tất cả ca làm"/>
-                                            <ComboBoxItem Content="Ca sáng"/>
-                                            <ComboBoxItem Content="Ca chiều"/>
-                                            <ComboBoxItem Content="Ca tối"/>
-                                        </ComboBox>
+                                                  SelectionChanged="OnScheduleFilterSelectionChanged"/>
                                     </StackPanel>
 
                                     <Button x:Name="btnSearchSchedule"
                                             Content="Tìm kiếm"
                                             Classes="PrimaryButton"
                                             Margin="0,20,8,4"
-                                            VerticalAlignment="Bottom"/>
+                                            VerticalAlignment="Bottom"
+                                            Click="OnSearchScheduleClick"/>
 
                                     <Button x:Name="btnRefreshSchedule"
                                             Content="Làm mới"
                                             Classes="SecondaryButton"
                                             Margin="0,20,0,4"
-                                            VerticalAlignment="Bottom"/>
+                                            VerticalAlignment="Bottom"
+                                            Click="OnRefreshScheduleClick"/>
                                 </WrapPanel>
 
                                 <StackPanel Grid.Column="1"
@@ -902,13 +882,13 @@
                             <DataGrid x:Name="dgMySchedule"
                                       AutoGenerateColumns="False">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Ngày làm việc" Binding="{ReflectionBinding WorkDate}" Width="Auto" MinWidth="118"/>
-                                    <DataGridTextColumn Header="Thứ" Binding="{ReflectionBinding DayOfWeek}" Width="Auto" MinWidth="95"/>
-                                    <DataGridTextColumn Header="Tên ca làm" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="120"/>
-                                    <DataGridTextColumn Header="Giờ bắt đầu" Binding="{ReflectionBinding StartTime}" Width="Auto" MinWidth="105"/>
-                                    <DataGridTextColumn Header="Giờ kết thúc" Binding="{ReflectionBinding EndTime}" Width="Auto" MinWidth="105"/>
-                                    <DataGridTextColumn Header="Vị trí làm việc" Binding="{ReflectionBinding Position}" Width="Auto" MinWidth="130"/>
-                                    <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="*" MinWidth="145"/>
+                                    <DataGridTextColumn Header="Ngày làm việc" Binding="{ReflectionBinding WorkDate}" Width="Auto" MinWidth="114"/>
+                                    <DataGridTextColumn Header="Thứ" Binding="{ReflectionBinding DayOfWeek}" Width="Auto" MinWidth="80"/>
+                                    <DataGridTextColumn Header="Tên ca làm" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="105"/>
+                                    <DataGridTextColumn Header="Giờ bắt đầu" Binding="{ReflectionBinding StartTime}" Width="Auto" MinWidth="100"/>
+                                    <DataGridTextColumn Header="Giờ kết thúc" Binding="{ReflectionBinding EndTime}" Width="Auto" MinWidth="104"/>
+                                    <DataGridTextColumn Header="Vị trí làm việc" Binding="{ReflectionBinding Position}" Width="Auto" MinWidth="115"/>
+                                    <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="*" MinWidth="120"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Border>
@@ -939,7 +919,8 @@
                                         <TextBlock Text="Trạng thái chấm công" Classes="FieldLabel"/>
                                         <ComboBox x:Name="cbAttendanceStatusFilter"
                                                   Classes="FormSelect"
-                                                  SelectedIndex="0">
+                                                  SelectedIndex="0"
+                                                  SelectionChanged="OnAttendanceFilterSelectionChanged">
                                             <ComboBoxItem Content="Tất cả trạng thái"/>
                                             <ComboBoxItem Content="Chưa vào ca"/>
                                             <ComboBoxItem Content="Đang làm việc"/>
@@ -954,13 +935,15 @@
                                             Content="Tìm kiếm"
                                             Classes="PrimaryButton"
                                             Margin="0,20,8,4"
-                                            VerticalAlignment="Bottom"/>
+                                            VerticalAlignment="Bottom"
+                                            Click="OnSearchAttendanceClick"/>
 
                                     <Button x:Name="btnRefreshAttendance"
                                             Content="Làm mới"
                                             Classes="SecondaryButton"
                                             Margin="0,20,0,4"
-                                            VerticalAlignment="Bottom"/>
+                                            VerticalAlignment="Bottom"
+                                            Click="OnRefreshAttendanceClick"/>
                                 </WrapPanel>
 
                                 <Button Grid.Column="1"
@@ -1020,13 +1003,13 @@
                                       AutoGenerateColumns="False">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Ngày làm việc" Binding="{ReflectionBinding WorkDate}" Width="Auto" MinWidth="112"/>
-                                    <DataGridTextColumn Header="Tên ca" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="90"/>
+                                    <DataGridTextColumn Header="Tên ca" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="82"/>
                                     <DataGridTextColumn Header="Giờ bắt đầu theo lịch" Binding="{ReflectionBinding ScheduledStart}" Width="Auto" MinWidth="148"/>
                                     <DataGridTextColumn Header="Giờ kết thúc theo lịch" Binding="{ReflectionBinding ScheduledEnd}" Width="Auto" MinWidth="150"/>
-                                    <DataGridTextColumn Header="Giờ vào thực tế" Binding="{ReflectionBinding ActualCheckIn}" Width="Auto" MinWidth="118"/>
-                                    <DataGridTextColumn Header="Giờ ra thực tế" Binding="{ReflectionBinding ActualCheckOut}" Width="Auto" MinWidth="112"/>
-                                    <DataGridTextColumn Header="Tổng số giờ làm" Binding="{ReflectionBinding TotalHours}" Width="Auto" MinWidth="118"/>
-                                    <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="*" MinWidth="120"/>
+                                    <DataGridTextColumn Header="Giờ vào thực tế" Binding="{ReflectionBinding ActualCheckIn}" Width="Auto" MinWidth="116"/>
+                                    <DataGridTextColumn Header="Giờ ra thực tế" Binding="{ReflectionBinding ActualCheckOut}" Width="Auto" MinWidth="108"/>
+                                    <DataGridTextColumn Header="Tổng số giờ làm" Binding="{ReflectionBinding TotalHours}" Width="Auto" MinWidth="120"/>
+                                    <DataGridTextColumn Header="Trạng thái" Binding="{ReflectionBinding Status}" Width="*" MinWidth="116"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Border>
@@ -1047,7 +1030,8 @@
                                         <TextBlock Text="Tháng" Classes="FieldLabel"/>
                                         <ComboBox x:Name="cbPayrollMonth"
                                                   Classes="FormSelect"
-                                                  PlaceholderText="Chọn tháng">
+                                                  PlaceholderText="Chọn tháng"
+                                                  SelectionChanged="OnPayrollFilterSelectionChanged">
                                             <ComboBoxItem Content="Tháng 1"/>
                                             <ComboBoxItem Content="Tháng 2"/>
                                             <ComboBoxItem Content="Tháng 3"/>
@@ -1067,7 +1051,8 @@
                                         <TextBlock Text="Năm" Classes="FieldLabel"/>
                                         <ComboBox x:Name="cbPayrollYear"
                                                   Classes="FormSelect"
-                                                  PlaceholderText="Chọn năm">
+                                                  PlaceholderText="Chọn năm"
+                                                  SelectionChanged="OnPayrollFilterSelectionChanged">
                                             <ComboBoxItem Content="2024"/>
                                             <ComboBoxItem Content="2025"/>
                                             <ComboBoxItem Content="2026"/>
@@ -1078,7 +1063,8 @@
                                             Content="Xem tiền công"
                                             Classes="PrimaryButton"
                                             Margin="0,20,0,4"
-                                            VerticalAlignment="Bottom"/>
+                                            VerticalAlignment="Bottom"
+                                            Click="OnViewPayrollClick"/>
                                 </WrapPanel>
 
                                 <WrapPanel Grid.Column="1"
@@ -1145,13 +1131,13 @@
                             <DataGrid x:Name="dgMyPayroll"
                                       AutoGenerateColumns="False">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Ngày làm việc" Binding="{ReflectionBinding WorkDate}" Width="Auto" MinWidth="115"/>
-                                    <DataGridTextColumn Header="Tên ca" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="115"/>
-                                    <DataGridTextColumn Header="Giờ vào thực tế" Binding="{ReflectionBinding ActualCheckIn}" Width="Auto" MinWidth="120"/>
-                                    <DataGridTextColumn Header="Giờ ra thực tế" Binding="{ReflectionBinding ActualCheckOut}" Width="Auto" MinWidth="120"/>
-                                    <DataGridTextColumn Header="Số giờ làm" Binding="{ReflectionBinding WorkHours}" Width="Auto" MinWidth="110"/>
-                                    <DataGridTextColumn Header="Mức lương theo giờ" Binding="{ReflectionBinding HourlyRate}" Width="Auto" MinWidth="145"/>
-                                    <DataGridTextColumn Header="Thành tiền" Binding="{ReflectionBinding Amount}" Width="*" MinWidth="135"/>
+                                    <DataGridTextColumn Header="Ngày làm việc" Binding="{ReflectionBinding WorkDate}" Width="Auto" MinWidth="112"/>
+                                    <DataGridTextColumn Header="Tên ca" Binding="{ReflectionBinding ShiftName}" Width="Auto" MinWidth="95"/>
+                                    <DataGridTextColumn Header="Giờ vào thực tế" Binding="{ReflectionBinding ActualCheckIn}" Width="Auto" MinWidth="116"/>
+                                    <DataGridTextColumn Header="Giờ ra thực tế" Binding="{ReflectionBinding ActualCheckOut}" Width="Auto" MinWidth="108"/>
+                                    <DataGridTextColumn Header="Số giờ làm" Binding="{ReflectionBinding WorkHours}" Width="Auto" MinWidth="96"/>
+                                    <DataGridTextColumn Header="Mức lương theo giờ" Binding="{ReflectionBinding HourlyRate}" Width="Auto" MinWidth="142"/>
+                                    <DataGridTextColumn Header="Thành tiền" Binding="{ReflectionBinding Amount}" Width="*" MinWidth="120"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Border>
@@ -1325,10 +1311,12 @@
                                                     Margin="0,4,0,0">
                                             <Button x:Name="btnRefreshProfile"
                                                     Content="Làm mới"
-                                                    Classes="SecondaryButton"/>
+                                                    Classes="SecondaryButton"
+                                                    Click="OnRefreshProfileClick"/>
                                             <Button x:Name="btnSaveProfile"
                                                     Content="Lưu thông tin"
-                                                    Classes="PrimaryButton"/>
+                                                    Classes="PrimaryButton"
+                                                    Click="OnSaveProfileClick"/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -1374,7 +1362,8 @@
                                             Content="Đổi mật khẩu"
                                             Classes="PrimaryButton"
                                             HorizontalAlignment="Right"
-                                            Margin="0,4,0,0"/>
+                                            Margin="0,4,0,0"
+                                            Click="OnChangePasswordClick"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -1393,7 +1382,8 @@
                                 Orientation="Horizontal"
                                 Spacing="8"
                                 VerticalAlignment="Center">
-                        <Border Width="7"
+                        <Border x:Name="statusDot"
+                                Width="7"
                                 Height="7"
                                 CornerRadius="4"
                                 Background="#22C55E"
@@ -1406,7 +1396,7 @@
 
                     <TextBlock Grid.Column="1"
                                x:Name="txtStatusHint"
-                               Text="Chế độ xem trước giao diện"
+                               Text="Đã kết nối SQLite"
                                Foreground="#94A3B8"
                                FontSize="11.5"
                                VerticalAlignment="Center"/>

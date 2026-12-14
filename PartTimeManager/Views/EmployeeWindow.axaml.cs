@@ -1,18 +1,34 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
+using PartTimeManager.Helpers;
+using PartTimeManager.Models;
+using PartTimeManager.Services;
 
 namespace PartTimeManager.Views;
 
 public partial class EmployeeWindow : Window
 {
     private readonly DispatcherTimer _clockTimer;
+    private readonly EmployeeService _employeeService = new();
+    private readonly UserAccount? _currentAccount;
+    private readonly ObservableCollection<EmployeeTodayShiftItem> _todayShifts = [];
 
-    public EmployeeWindow()
+    private EmployeeProfile? _profile;
+    private bool _isInitializing = true;
+
+    public EmployeeWindow() : this(null)
     {
+    }
+
+    public EmployeeWindow(UserAccount? currentAccount)
+    {
+        _currentAccount = currentAccount;
         InitializeComponent();
 
         DateTime now = DateTime.Now;
@@ -23,14 +39,12 @@ public partial class EmployeeWindow : Window
         {
             Interval = TimeSpan.FromSeconds(1)
         };
-        _clockTimer.Tick += (_, _) =>
-        {
-            txtCurrentTime.Text = DateTime.Now.ToString("HH:mm:ss");
-        };
+        _clockTimer.Tick += OnClockTick;
         _clockTimer.Start();
 
+        dgTodayShifts.ItemsSource = _todayShifts;
         NavigateToPage(0);
-        LoadSamplePreviewData();
+        InitializeWorkspace();
     }
 
     protected override void OnClosed(EventArgs e)
@@ -39,13 +53,26 @@ public partial class EmployeeWindow : Window
         base.OnClosed(e);
     }
 
-    #region Tương tác giao diện (Navigation, Quick Filters & Password Toggle)
+    private void OnClockTick(object? sender, EventArgs e)
+    {
+        txtCurrentTime.Text = DateTime.Now.ToString("HH:mm:ss");
+
+        if (dgTodayShifts.SelectedItem is EmployeeTodayShiftItem selected &&
+            selected.ActualCheckIn != "--:--" &&
+            selected.ActualCheckOut == "--:--")
+        {
+            txtSelectedTotalTime.Text = FormatHelper.FormatDurationText(selected.ActualCheckIn, selected.ActualCheckOut);
+        }
+    }
+
+    #region Điều hướng & Tương tác chung
 
     private void OnNavItemClick(object? sender, RoutedEventArgs e)
     {
         if (sender is RadioButton { Tag: string tag } && int.TryParse(tag, out int pageIndex))
         {
             NavigateToPage(pageIndex);
+            RefreshTabData(pageIndex);
         }
     }
 
@@ -70,38 +97,6 @@ public partial class EmployeeWindow : Window
         };
     }
 
-    private void OnScheduleThisWeekClick(object? sender, RoutedEventArgs e)
-    {
-        DateTime today = DateTime.Today;
-        int diffFromMonday = ((int)today.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
-        DateTime monday = today.AddDays(-diffFromMonday);
-        DateTime sunday = monday.AddDays(6);
-
-        dpScheduleFrom.SelectedDate = new DateTimeOffset(monday);
-        dpScheduleTo.SelectedDate = new DateTimeOffset(sunday);
-        SetStatusMessage($"Đã chọn khoảng lịch tuần này ({monday:dd/MM} - {sunday:dd/MM})");
-    }
-
-    private void OnScheduleNext7DaysClick(object? sender, RoutedEventArgs e)
-    {
-        DateTime today = DateTime.Today;
-        DateTime end = today.AddDays(6);
-
-        dpScheduleFrom.SelectedDate = new DateTimeOffset(today);
-        dpScheduleTo.SelectedDate = new DateTimeOffset(end);
-        SetStatusMessage($"Đã chọn lịch 7 ngày tới ({today:dd/MM} - {end:dd/MM})");
-    }
-
-    private void OnAttendanceThisMonthClick(object? sender, RoutedEventArgs e)
-    {
-        DateTime today = DateTime.Today;
-        DateTime monthStart = new DateTime(today.Year, today.Month, 1);
-
-        dpAttendanceFrom.SelectedDate = new DateTimeOffset(monthStart);
-        dpAttendanceTo.SelectedDate = new DateTimeOffset(today);
-        SetStatusMessage($"Đã chọn khoảng lịch sử tháng {today:MM/yyyy}");
-    }
-
     private void OnShowPasswordChanged(object? sender, RoutedEventArgs e)
     {
         char mask = chkShowPassword.IsChecked == true ? '\0' : '*';
@@ -110,143 +105,226 @@ public partial class EmployeeWindow : Window
         txtConfirmNewPassword.PasswordChar = mask;
     }
 
-    private void SetStatusMessage(string message)
+    private void OnLogoutClick(object? sender, RoutedEventArgs e)
     {
-        txtStatusMessage.Text = message;
+        App.SwitchMainWindow(this, new MainWindow());
+    }
+
+    private void SetStatusMessage(string message, bool isError = false) =>
+        UiHelper.SetStatusMessage(txtStatusMessage, statusDot, message, isError);
+
+    #endregion
+
+    #region Khởi tạo & Nạp dữ liệu từ SQLite
+
+    private void InitializeWorkspace()
+    {
+        _isInitializing = true;
+        try
+        {
+            DateTime today = DateTime.Today;
+
+            dpScheduleFrom.SelectedDate = new DateTimeOffset(today);
+            dpScheduleTo.SelectedDate = new DateTimeOffset(today.AddDays(6));
+
+            dpAttendanceFrom.SelectedDate = new DateTimeOffset(new DateTime(today.Year, today.Month, 1));
+            dpAttendanceTo.SelectedDate = new DateTimeOffset(today);
+
+            cbPayrollMonth.SelectedIndex = Math.Clamp(today.Month - 1, 0, 11);
+            cbPayrollYear.SelectedIndex = today.Year switch
+            {
+                2024 => 0,
+                2025 => 1,
+                _ => 2
+            };
+
+            if (_currentAccount is null)
+            {
+                ClearEmptyState();
+                return;
+            }
+
+            LoadProfileFromDatabase();
+            LoadScheduleShiftFilterOptions();
+            LoadTodayShifts();
+            LoadSchedule();
+            LoadAttendanceHistory();
+            LoadPayroll();
+
+            SetStatusMessage($"Đã đăng nhập: {_profile?.FullName ?? _currentAccount.FullName} ({_currentAccount.Username})");
+        }
+        finally
+        {
+            _isInitializing = false;
+        }
+    }
+
+    private void RefreshTabData(int pageIndex)
+    {
+        if (_currentAccount is null || _profile is null)
+        {
+            return;
+        }
+
+        switch (pageIndex)
+        {
+            case 0:
+                LoadTodayShifts();
+                break;
+            case 1:
+                LoadScheduleShiftFilterOptions();
+                LoadSchedule();
+                break;
+            case 2:
+                LoadAttendanceHistory();
+                break;
+            case 3:
+                LoadPayroll();
+                break;
+            case 4:
+                LoadProfileFromDatabase();
+                break;
+        }
+    }
+
+    private void LoadProfileFromDatabase()
+    {
+        if (_currentAccount is null)
+        {
+            return;
+        }
+
+        _profile = _employeeService.GetProfileByAccountId(_currentAccount.Id);
+        ApplyProfileToUi();
+    }
+
+    private void ApplyProfileToUi()
+    {
+        if (_profile is null)
+        {
+            return;
+        }
+
+        // Sidebar
+        txtEmployeeFullNameHeader.Text = _profile.FullName;
+        txtEmployeeCodeHeader.Text = _profile.EmployeeCode;
+        txtEmployeeInitials.Text = _profile.Initials;
+
+        // Tab 01: Chấm công hôm nay
+        txtTodayDate.Text = DateTime.Today.ToString("dd/MM/yyyy");
+        txtTodayEmployeeId.Text = _profile.EmployeeCode;
+        txtTodayEmployeeName.Text = _profile.FullName;
+        txtTodayPosition.Text = _profile.PositionDisplay;
+
+        // Tab 04: Tiền công cá nhân header
+        txtPayrollEmployeeId.Text = _profile.EmployeeCode;
+        txtPayrollEmployeeName.Text = _profile.FullName;
+        txtPayrollHourlyRate.Text = _profile.HourlyRatePerHourDisplay;
+
+        // Tab 05: Hồ sơ công việc (chỉ đọc)
+        txtEmployeeId.Text = _profile.EmployeeCode;
+        txtUsername.Text = _profile.Username;
+        txtRole.Text = _profile.RoleDisplayName;
+        txtPosition.Text = _profile.PositionDisplay;
+        txtStartDate.Text = _profile.StartDateDisplay;
+        txtHourlyRate.Text = _profile.HourlyRateDisplay;
+        txtWorkStatus.Text = _profile.WorkStatus;
+
+        // Tab 05: Thông tin cá nhân có thể cập nhật
+        txtFullName.Text = _profile.FullName;
+        dpBirthDate.SelectedDate = _profile.DateOfBirth.HasValue
+            ? new DateTimeOffset(_profile.DateOfBirth.Value)
+            : null;
+        cbGender.SelectedIndex = UiHelper.GetGenderIndex(_profile.Gender);
+        txtPhone.Text = _profile.Phone ?? string.Empty;
+        txtEmail.Text = _profile.Email ?? string.Empty;
+        txtAddress.Text = _profile.Address ?? string.Empty;
+    }
+
+    private void ClearEmptyState()
+    {
+        txtEmployeeFullNameHeader.Text = string.Empty;
+        txtEmployeeCodeHeader.Text = string.Empty;
+        txtEmployeeInitials.Text = "NV";
+        txtTodayDate.Text = DateTime.Today.ToString("dd/MM/yyyy");
+        txtTodayEmployeeId.Text = string.Empty;
+        txtTodayEmployeeName.Text = string.Empty;
+        txtTodayPosition.Text = "--";
+        _todayShifts.Clear();
+        pnlNoShiftsNotice.IsVisible = true;
+        ClearSelectedShiftPanel();
+
+        dgMySchedule.ItemsSource = Array.Empty<EmployeeScheduleItem>();
+        txtScheduleTotalShifts.Text = "0 ca";
+        txtScheduleTotalHours.Text = "0 giờ";
+
+        dgMyAttendance.ItemsSource = Array.Empty<EmployeeAttendanceItem>();
+        txtTotalCompletedShifts.Text = "0 ca";
+        txtTotalWorkedHours.Text = "0 giờ";
+        txtLateCount.Text = "0 lần";
+        txtEarlyLeaveCount.Text = "0 lần";
+        txtAbsentCount.Text = "0 ca";
+
+        txtPayrollEmployeeId.Text = string.Empty;
+        txtPayrollEmployeeName.Text = string.Empty;
+        txtPayrollHourlyRate.Text = "0 VNĐ/giờ";
+        txtPayrollCompletedShifts.Text = "0 ca";
+        txtPayrollTotalHours.Text = "0 giờ";
+        txtPayrollTotalAmount.Text = "0 VNĐ";
+        txtPayrollPaymentStatus.Text = "Chưa có dữ liệu";
+        txtPayrollPaymentStatus.Foreground = UiHelper.NeutralStatusBrush;
+        dgMyPayroll.ItemsSource = Array.Empty<EmployeePayrollItem>();
+        txtPayrollFooterTotal.Text = "0 VNĐ";
+
+        SetStatusMessage("Sẵn sàng");
     }
 
     #endregion
 
-    #region Dữ liệu giả lập xem trước giao diện (Tách biệt để dễ xóa khi kết nối database)
+    #region Tab 01: Chấm công hôm nay
 
-    private ObservableCollection<SampleTodayShiftItem> _sampleTodayShifts = [];
-
-    private void LoadSamplePreviewData()
+    private void LoadTodayShifts(int? selectAssignmentId = null)
     {
-        DateTime today = DateTime.Today;
-        string todayText = today.ToString("dd/MM/yyyy");
-
-        // Thanh thông tin nhân viên ở Sidebar
-        txtEmployeeFullNameHeader.Text = "Nguyễn Văn An";
-        txtEmployeeCodeHeader.Text = "NV001";
-        txtEmployeeInitials.Text = "VA";
-
-        // Tab 01: Chấm công hôm nay
-        txtTodayDate.Text = todayText;
-        txtTodayEmployeeId.Text = "NV001";
-        txtTodayEmployeeName.Text = "Nguyễn Văn An";
-        txtTodayPosition.Text = "Thu ngân";
-
-        _sampleTodayShifts =
-        [
-            new("PC001", "Ca sáng", "07:30", "11:30", "07:28", "11:32", "Đã hoàn thành"),
-            new("PC002", "Ca chiều", "13:00", "17:00", "12:57", "--:--", "Đang làm việc"),
-            new("PC003", "Ca tối", "18:00", "22:00", "--:--", "--:--", "Chưa vào ca")
-        ];
-
-        dgTodayShifts.ItemsSource = _sampleTodayShifts;
-        pnlNoShiftsNotice.IsVisible = _sampleTodayShifts.Count == 0;
-
-        dgTodayShifts.SelectionChanged += OnSampleTodayShiftSelectionChanged;
-        btnCheckIn.Click += OnSampleCheckInClick;
-        btnCheckOut.Click += OnSampleCheckOutClick;
-
-        if (_sampleTodayShifts.Count > 1)
+        if (_profile is null)
         {
-            dgTodayShifts.SelectedIndex = 1;
-        }
-        else if (_sampleTodayShifts.Count > 0)
-        {
-            dgTodayShifts.SelectedIndex = 0;
+            return;
         }
 
-        // Tab 02: Lịch làm việc
-        dpScheduleFrom.SelectedDate = new DateTimeOffset(today);
-        dpScheduleTo.SelectedDate = new DateTimeOffset(today.AddDays(6));
+        txtTodayDate.Text = DateTime.Today.ToString("dd/MM/yyyy");
+        List<EmployeeTodayShiftItem> shifts = _employeeService.GetTodayShifts(_profile.EmployeeId, DateTime.Today);
 
-        var scheduleItems = new List<SampleScheduleItem>
+        _todayShifts.Clear();
+        foreach (EmployeeTodayShiftItem item in shifts)
         {
-            new(today.ToString("dd/MM/yyyy"), GetVietnameseDayOfWeek(today.DayOfWeek), "Ca sáng", "07:30", "11:30", "Thu ngân", "Đã hoàn thành"),
-            new(today.ToString("dd/MM/yyyy"), GetVietnameseDayOfWeek(today.DayOfWeek), "Ca chiều", "13:00", "17:00", "Thu ngân", "Đang làm việc"),
-            new(today.AddDays(1).ToString("dd/MM/yyyy"), GetVietnameseDayOfWeek(today.AddDays(1).DayOfWeek), "Ca sáng", "07:30", "11:30", "Thu ngân", "Chưa vào ca"),
-            new(today.AddDays(2).ToString("dd/MM/yyyy"), GetVietnameseDayOfWeek(today.AddDays(2).DayOfWeek), "Ca tối", "18:00", "22:00", "Thu ngân", "Chưa vào ca"),
-            new(today.AddDays(4).ToString("dd/MM/yyyy"), GetVietnameseDayOfWeek(today.AddDays(4).DayOfWeek), "Ca chiều", "13:00", "17:00", "Thu ngân", "Chưa vào ca")
-        };
+            _todayShifts.Add(item);
+        }
 
-        dgMySchedule.ItemsSource = scheduleItems;
-        txtScheduleTotalShifts.Text = $"{scheduleItems.Count} ca";
-        txtScheduleTotalHours.Text = "20 giờ";
+        pnlNoShiftsNotice.IsVisible = _todayShifts.Count == 0;
 
-        // Tab 03: Lịch sử chấm công
-        var monthStart = new DateTime(today.Year, today.Month, 1);
-        dpAttendanceFrom.SelectedDate = new DateTimeOffset(monthStart);
-        dpAttendanceTo.SelectedDate = new DateTimeOffset(today);
-
-        var attendanceItems = new List<SampleAttendanceHistoryItem>
+        if (_todayShifts.Count == 0)
         {
-            new(monthStart.ToString("dd/MM/yyyy"), "Ca sáng", "07:30", "11:30", "07:28", "11:30", "4,0 giờ", "Đã hoàn thành"),
-            new(monthStart.AddDays(1).ToString("dd/MM/yyyy"), "Ca chiều", "13:00", "17:00", "13:15", "17:15", "4,0 giờ", "Đi muộn"),
-            new(monthStart.AddDays(2).ToString("dd/MM/yyyy"), "Ca sáng", "07:30", "11:30", "07:29", "11:00", "3,5 giờ", "Về sớm"),
-            new(monthStart.AddDays(3).ToString("dd/MM/yyyy"), "Ca tối", "18:00", "22:00", "--:--", "--:--", "0 giờ", "Vắng mặt"),
-            new(monthStart.AddDays(4).ToString("dd/MM/yyyy"), "Ca chiều", "13:00", "17:00", "12:55", "17:00", "4,0 giờ", "Đã hoàn thành")
-        };
+            dgTodayShifts.SelectedItem = null;
+            ClearSelectedShiftPanel();
+            return;
+        }
 
-        dgMyAttendance.ItemsSource = attendanceItems;
-        txtTotalCompletedShifts.Text = "4 ca";
-        txtTotalWorkedHours.Text = "15,5 giờ";
-        txtLateCount.Text = "1 lần";
-        txtEarlyLeaveCount.Text = "1 lần";
-        txtAbsentCount.Text = "1 ca";
-
-        // Tab 04: Tiền công cá nhân
-        cbPayrollMonth.SelectedIndex = Math.Clamp(today.Month - 1, 0, 11);
-        cbPayrollYear.SelectedIndex = today.Year switch
+        EmployeeTodayShiftItem? toSelect = null;
+        if (selectAssignmentId.HasValue)
         {
-            2024 => 0,
-            2025 => 1,
-            _ => 2
-        };
+            toSelect = _todayShifts.FirstOrDefault(s => s.DbAssignmentId == selectAssignmentId.Value);
+        }
 
-        txtPayrollEmployeeId.Text = "NV001";
-        txtPayrollEmployeeName.Text = "Nguyễn Văn An";
-        txtPayrollHourlyRate.Text = "28.000 VNĐ/giờ";
-        txtPayrollCompletedShifts.Text = "4 ca";
-        txtPayrollTotalHours.Text = "15,5 giờ";
-        txtPayrollTotalAmount.Text = "434.000 VNĐ";
-        txtPayrollPaymentStatus.Text = "Chưa thanh toán";
+        toSelect ??= _todayShifts.FirstOrDefault(s => s.Status == "Đang làm việc")
+            ?? _todayShifts.FirstOrDefault(s => s.ActualCheckIn == "--:--")
+            ?? _todayShifts[0];
 
-        var payrollItems = new List<SamplePayrollDetailItem>
-        {
-            new(monthStart.ToString("dd/MM/yyyy"), "Ca sáng", "07:28", "11:30", "4,0 giờ", "28.000 VNĐ", "112.000 VNĐ"),
-            new(monthStart.AddDays(1).ToString("dd/MM/yyyy"), "Ca chiều", "13:15", "17:15", "4,0 giờ", "28.000 VNĐ", "112.000 VNĐ"),
-            new(monthStart.AddDays(2).ToString("dd/MM/yyyy"), "Ca sáng", "07:29", "11:00", "3,5 giờ", "28.000 VNĐ", "98.000 VNĐ"),
-            new(monthStart.AddDays(4).ToString("dd/MM/yyyy"), "Ca chiều", "12:55", "17:00", "4,0 giờ", "28.000 VNĐ", "112.000 VNĐ")
-        };
-
-        dgMyPayroll.ItemsSource = payrollItems;
-        txtPayrollFooterTotal.Text = "434.000 VNĐ";
-
-        // Tab 05: Thông tin cá nhân
-        txtEmployeeId.Text = "NV001";
-        txtUsername.Text = "nv.an";
-        txtFullName.Text = "Nguyễn Văn An";
-        txtRole.Text = "Nhân viên";
-        dpBirthDate.SelectedDate = new DateTimeOffset(new DateTime(2004, 5, 18));
-        cbGender.SelectedIndex = 0;
-        txtPhone.Text = "0912345678";
-        txtEmail.Text = "nguyenvanan@example.com";
-        txtAddress.Text = "123 Đường Lê Lợi, Quận 1, TP. Hồ Chí Minh";
-        txtPosition.Text = "Thu ngân";
-        txtStartDate.Text = "15/01/2026";
-        txtHourlyRate.Text = "28.000 VNĐ";
-        txtWorkStatus.Text = "Đang làm việc";
-
-        SetStatusMessage("Sẵn sàng (đang hiển thị dữ liệu xem trước)");
+        dgTodayShifts.SelectedItem = toSelect;
+        UpdateSelectedShiftPanel(toSelect);
     }
 
-    private void OnSampleTodayShiftSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private void OnTodayShiftSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (dgTodayShifts.SelectedItem is not SampleTodayShiftItem selectedShift)
+        if (dgTodayShifts.SelectedItem is not EmployeeTodayShiftItem selectedShift)
         {
             ClearSelectedShiftPanel();
             return;
@@ -255,51 +333,50 @@ public partial class EmployeeWindow : Window
         UpdateSelectedShiftPanel(selectedShift);
     }
 
-    private void OnSampleCheckInClick(object? sender, RoutedEventArgs e)
+    private void OnCheckInClick(object? sender, RoutedEventArgs e)
     {
-        if (dgTodayShifts.SelectedItem is not SampleTodayShiftItem selectedShift || selectedShift.ActualCheckIn != "--:--")
+        if (_profile is null || dgTodayShifts.SelectedItem is not EmployeeTodayShiftItem selectedShift)
         {
+            SetStatusMessage("Vui lòng chọn một ca làm hôm nay để chấm công vào.", isError: true);
             return;
         }
 
-        int index = dgTodayShifts.SelectedIndex;
-        string nowTime = DateTime.Now.ToString("HH:mm");
-        SampleTodayShiftItem updated = selectedShift with
+        OperationResult result = _employeeService.CheckIn(_profile.EmployeeId, selectedShift.DbAssignmentId, DateTime.Now);
+        if (!result.Success)
         {
-            ActualCheckIn = nowTime,
-            Status = "Đang làm việc"
-        };
-
-        _sampleTodayShifts[index] = updated;
-        dgTodayShifts.SelectedIndex = index;
-        UpdateSelectedShiftPanel(updated);
-        SetStatusMessage($"Đã chấm công vào {updated.ShiftName} lúc {nowTime} (xem trước)");
-    }
-
-    private void OnSampleCheckOutClick(object? sender, RoutedEventArgs e)
-    {
-        if (dgTodayShifts.SelectedItem is not SampleTodayShiftItem selectedShift ||
-            selectedShift.ActualCheckIn == "--:--" ||
-            selectedShift.ActualCheckOut != "--:--")
-        {
+            SetStatusMessage(result.Message, isError: true);
             return;
         }
 
-        int index = dgTodayShifts.SelectedIndex;
-        string nowTime = DateTime.Now.ToString("HH:mm");
-        SampleTodayShiftItem updated = selectedShift with
-        {
-            ActualCheckOut = nowTime,
-            Status = "Đã hoàn thành"
-        };
-
-        _sampleTodayShifts[index] = updated;
-        dgTodayShifts.SelectedIndex = index;
-        UpdateSelectedShiftPanel(updated);
-        SetStatusMessage($"Đã chấm công ra {updated.ShiftName} lúc {nowTime} (xem trước)");
+        LoadTodayShifts(selectedShift.DbAssignmentId);
+        LoadSchedule();
+        LoadAttendanceHistory();
+        SetStatusMessage(result.Message);
     }
 
-    private void UpdateSelectedShiftPanel(SampleTodayShiftItem shift)
+    private void OnCheckOutClick(object? sender, RoutedEventArgs e)
+    {
+        if (_profile is null || dgTodayShifts.SelectedItem is not EmployeeTodayShiftItem selectedShift)
+        {
+            SetStatusMessage("Vui lòng chọn một ca làm để chấm công ra.", isError: true);
+            return;
+        }
+
+        OperationResult result = _employeeService.CheckOut(_profile.EmployeeId, selectedShift.DbAssignmentId, DateTime.Now);
+        if (!result.Success)
+        {
+            SetStatusMessage(result.Message, isError: true);
+            return;
+        }
+
+        LoadTodayShifts(selectedShift.DbAssignmentId);
+        LoadSchedule();
+        LoadAttendanceHistory();
+        LoadPayroll();
+        SetStatusMessage(result.Message);
+    }
+
+    private void UpdateSelectedShiftPanel(EmployeeTodayShiftItem shift)
     {
         txtSelectedAssignmentId.Text = shift.AssignmentId;
         txtSelectedShiftName.Text = shift.ShiftName;
@@ -308,11 +385,13 @@ public partial class EmployeeWindow : Window
         txtSelectedCheckIn.Text = shift.ActualCheckIn;
         txtSelectedCheckOut.Text = shift.ActualCheckOut;
         txtSelectedShiftStatus.Text = shift.Status;
-        txtSelectedTotalTime.Text = CalculateWorkedDurationText(shift.ActualCheckIn, shift.ActualCheckOut);
+        txtSelectedTotalTime.Text = FormatHelper.FormatDurationText(shift.ActualCheckIn, shift.ActualCheckOut);
 
         bool hasCheckIn = shift.ActualCheckIn != "--:--";
         bool hasCheckOut = shift.ActualCheckOut != "--:--";
-        btnCheckIn.IsEnabled = !hasCheckIn;
+        bool isAbsent = shift.Status == "Vắng mặt";
+
+        btnCheckIn.IsEnabled = !hasCheckIn && !isAbsent;
         btnCheckOut.IsEnabled = hasCheckIn && !hasCheckOut;
     }
 
@@ -330,77 +409,328 @@ public partial class EmployeeWindow : Window
         btnCheckOut.IsEnabled = false;
     }
 
-    private static string CalculateWorkedDurationText(string checkInText, string checkOutText)
+    #endregion
+
+    #region Tab 02: Lịch làm việc cá nhân
+
+    private void LoadScheduleShiftFilterOptions()
     {
-        if (checkInText == "--:--")
+        string? previousSelection = GetSelectedComboBoxText(cbScheduleShiftFilter);
+        List<string> shiftNames = _employeeService.GetAvailableShiftNames();
+
+        var options = new List<ComboBoxItem>
         {
-            return "0 giờ 00 phút";
+            new() { Content = "Tất cả ca làm" }
+        };
+        foreach (string name in shiftNames)
+        {
+            options.Add(new ComboBoxItem { Content = name });
         }
 
-        if (checkOutText == "--:--")
+        bool wasInitializing = _isInitializing;
+        _isInitializing = true;
+        try
         {
-            return "Đang trong ca...";
+            cbScheduleShiftFilter.ItemsSource = options;
+            int matchIndex = previousSelection is not null
+                ? options.FindIndex(o => string.Equals(o.Content?.ToString(), previousSelection, StringComparison.Ordinal))
+                : 0;
+            cbScheduleShiftFilter.SelectedIndex = matchIndex >= 0 ? matchIndex : 0;
         }
-
-        if (TimeSpan.TryParse(checkInText, out TimeSpan checkIn) &&
-            TimeSpan.TryParse(checkOutText, out TimeSpan checkOut) &&
-            checkOut >= checkIn)
+        finally
         {
-            TimeSpan duration = checkOut - checkIn;
-            return $"{(int)duration.TotalHours} giờ {duration.Minutes:00} phút";
+            _isInitializing = wasInitializing;
         }
-
-        return "--";
     }
 
-    private static string GetVietnameseDayOfWeek(DayOfWeek dayOfWeek) => dayOfWeek switch
+    private void LoadSchedule()
     {
-        DayOfWeek.Monday => "Thứ Hai",
-        DayOfWeek.Tuesday => "Thứ Ba",
-        DayOfWeek.Wednesday => "Thứ Tư",
-        DayOfWeek.Thursday => "Thứ Năm",
-        DayOfWeek.Friday => "Thứ Sáu",
-        DayOfWeek.Saturday => "Thứ Bảy",
-        DayOfWeek.Sunday => "Chủ Nhật",
-        _ => string.Empty
-    };
+        if (_profile is null)
+        {
+            return;
+        }
 
-    internal sealed record SampleTodayShiftItem(
-        string AssignmentId,
-        string ShiftName,
-        string ScheduledStart,
-        string ScheduledEnd,
-        string ActualCheckIn,
-        string ActualCheckOut,
-        string Status);
+        DateTime fromDate = dpScheduleFrom.SelectedDate?.Date ?? DateTime.Today;
+        DateTime toDate = dpScheduleTo.SelectedDate?.Date ?? fromDate.AddDays(6);
 
-    internal sealed record SampleScheduleItem(
-        string WorkDate,
-        string DayOfWeek,
-        string ShiftName,
-        string StartTime,
-        string EndTime,
-        string Position,
-        string Status);
+        if (fromDate > toDate)
+        {
+            SetStatusMessage("Ngày bắt đầu không được lớn hơn ngày kết thúc.", isError: true);
+            return;
+        }
 
-    internal sealed record SampleAttendanceHistoryItem(
-        string WorkDate,
-        string ShiftName,
-        string ScheduledStart,
-        string ScheduledEnd,
-        string ActualCheckIn,
-        string ActualCheckOut,
-        string TotalHours,
-        string Status);
+        string? shiftFilter = GetSelectedComboBoxText(cbScheduleShiftFilter);
+        EmployeeScheduleSummary summary = _employeeService.GetSchedule(_profile.EmployeeId, fromDate, toDate, shiftFilter);
 
-    internal sealed record SamplePayrollDetailItem(
-        string WorkDate,
-        string ShiftName,
-        string ActualCheckIn,
-        string ActualCheckOut,
-        string WorkHours,
-        string HourlyRate,
-        string Amount);
+        dgMySchedule.ItemsSource = summary.Items;
+        txtScheduleTotalShifts.Text = $"{summary.TotalShifts} ca";
+        txtScheduleTotalHours.Text = FormatHelper.FormatHours(summary.TotalScheduledHours);
+    }
+
+    private void OnSearchScheduleClick(object? sender, RoutedEventArgs e)
+    {
+        LoadSchedule();
+        int count = (dgMySchedule.ItemsSource as IReadOnlyCollection<EmployeeScheduleItem>)?.Count ?? 0;
+        SetStatusMessage($"Đã tải lịch làm việc ({count} ca)");
+    }
+
+    private void OnRefreshScheduleClick(object? sender, RoutedEventArgs e)
+    {
+        DateTime today = DateTime.Today;
+        _isInitializing = true;
+        try
+        {
+            dpScheduleFrom.SelectedDate = new DateTimeOffset(today);
+            dpScheduleTo.SelectedDate = new DateTimeOffset(today.AddDays(6));
+            LoadScheduleShiftFilterOptions();
+            cbScheduleShiftFilter.SelectedIndex = 0;
+        }
+        finally
+        {
+            _isInitializing = false;
+        }
+
+        LoadSchedule();
+        SetStatusMessage("Đã làm mới lịch làm việc");
+    }
+
+    private void OnScheduleFilterSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing)
+        {
+            return;
+        }
+
+        LoadSchedule();
+    }
+
+    private void OnScheduleThisWeekClick(object? sender, RoutedEventArgs e)
+    {
+        DateTime today = DateTime.Today;
+        int diffFromMonday = ((int)today.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
+        DateTime monday = today.AddDays(-diffFromMonday);
+        DateTime sunday = monday.AddDays(6);
+
+        dpScheduleFrom.SelectedDate = new DateTimeOffset(monday);
+        dpScheduleTo.SelectedDate = new DateTimeOffset(sunday);
+        LoadSchedule();
+        SetStatusMessage($"Đã tải lịch làm việc tuần này ({monday:dd/MM} - {sunday:dd/MM})");
+    }
+
+    private void OnScheduleNext7DaysClick(object? sender, RoutedEventArgs e)
+    {
+        DateTime today = DateTime.Today;
+        DateTime end = today.AddDays(6);
+
+        dpScheduleFrom.SelectedDate = new DateTimeOffset(today);
+        dpScheduleTo.SelectedDate = new DateTimeOffset(end);
+        LoadSchedule();
+        SetStatusMessage($"Đã tải lịch làm việc 7 ngày tới ({today:dd/MM} - {end:dd/MM})");
+    }
 
     #endregion
+
+    #region Tab 03: Lịch sử chấm công
+
+    private void LoadAttendanceHistory()
+    {
+        if (_profile is null)
+        {
+            return;
+        }
+
+        DateTime today = DateTime.Today;
+        DateTime fromDate = dpAttendanceFrom.SelectedDate?.Date ?? new DateTime(today.Year, today.Month, 1);
+        DateTime toDate = dpAttendanceTo.SelectedDate?.Date ?? today;
+
+        if (fromDate > toDate)
+        {
+            SetStatusMessage("Ngày bắt đầu không được lớn hơn ngày kết thúc.", isError: true);
+            return;
+        }
+
+        string? statusFilter = GetSelectedComboBoxText(cbAttendanceStatusFilter);
+        EmployeeAttendanceSummary summary = _employeeService.GetAttendanceHistory(_profile.EmployeeId, fromDate, toDate, statusFilter);
+
+        dgMyAttendance.ItemsSource = summary.Items;
+        txtTotalCompletedShifts.Text = $"{summary.CompletedShifts} ca";
+        txtTotalWorkedHours.Text = FormatHelper.FormatHours(summary.TotalWorkedHours);
+        txtLateCount.Text = $"{summary.LateCount} lần";
+        txtEarlyLeaveCount.Text = $"{summary.EarlyLeaveCount} lần";
+        txtAbsentCount.Text = $"{summary.AbsentCount} ca";
+    }
+
+    private void OnSearchAttendanceClick(object? sender, RoutedEventArgs e)
+    {
+        LoadAttendanceHistory();
+        int count = (dgMyAttendance.ItemsSource as IReadOnlyCollection<EmployeeAttendanceItem>)?.Count ?? 0;
+        SetStatusMessage($"Đã tải lịch sử chấm công ({count} bản ghi)");
+    }
+
+    private void OnRefreshAttendanceClick(object? sender, RoutedEventArgs e)
+    {
+        DateTime today = DateTime.Today;
+        _isInitializing = true;
+        try
+        {
+            dpAttendanceFrom.SelectedDate = new DateTimeOffset(new DateTime(today.Year, today.Month, 1));
+            dpAttendanceTo.SelectedDate = new DateTimeOffset(today);
+            cbAttendanceStatusFilter.SelectedIndex = 0;
+        }
+        finally
+        {
+            _isInitializing = false;
+        }
+
+        LoadAttendanceHistory();
+        SetStatusMessage("Đã làm mới lịch sử chấm công");
+    }
+
+    private void OnAttendanceFilterSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing)
+        {
+            return;
+        }
+
+        LoadAttendanceHistory();
+    }
+
+    private void OnAttendanceThisMonthClick(object? sender, RoutedEventArgs e)
+    {
+        DateTime today = DateTime.Today;
+        DateTime monthStart = new DateTime(today.Year, today.Month, 1);
+
+        dpAttendanceFrom.SelectedDate = new DateTimeOffset(monthStart);
+        dpAttendanceTo.SelectedDate = new DateTimeOffset(today);
+        LoadAttendanceHistory();
+        SetStatusMessage($"Đã tải lịch sử chấm công tháng {today:MM/yyyy}");
+    }
+
+    #endregion
+
+    #region Tab 04: Tiền công cá nhân
+
+    private void LoadPayroll()
+    {
+        if (_profile is null)
+        {
+            return;
+        }
+
+        int month = cbPayrollMonth.SelectedIndex >= 0 ? cbPayrollMonth.SelectedIndex + 1 : DateTime.Today.Month;
+        string? yearText = GetSelectedComboBoxText(cbPayrollYear);
+        int year = int.TryParse(yearText, out int parsedYear) ? parsedYear : DateTime.Today.Year;
+
+        EmployeePayrollSummary summary = _employeeService.GetMonthlyPayroll(_profile.EmployeeId, month, year);
+
+        txtPayrollHourlyRate.Text = FormatHelper.FormatHourlyRate(summary.AppliedHourlyRate);
+        txtPayrollCompletedShifts.Text = $"{summary.CompletedShifts} ca";
+        txtPayrollTotalHours.Text = FormatHelper.FormatHours(summary.TotalHours);
+        txtPayrollTotalAmount.Text = FormatHelper.FormatCurrency(summary.TotalAmount);
+        txtPayrollPaymentStatus.Text = summary.PaymentStatus;
+        txtPayrollPaymentStatus.Foreground = summary.IsPaid
+            ? UiHelper.PaidStatusBrush
+            : summary.CompletedShifts > 0
+                ? UiHelper.UnpaidStatusBrush
+                : UiHelper.NeutralStatusBrush;
+
+        dgMyPayroll.ItemsSource = summary.Items;
+        txtPayrollFooterTotal.Text = FormatHelper.FormatCurrency(summary.TotalAmount);
+    }
+
+    private void OnPayrollFilterSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing)
+        {
+            return;
+        }
+
+        LoadPayroll();
+    }
+
+    private void OnViewPayrollClick(object? sender, RoutedEventArgs e)
+    {
+        LoadPayroll();
+        int month = cbPayrollMonth.SelectedIndex >= 0 ? cbPayrollMonth.SelectedIndex + 1 : DateTime.Today.Month;
+        string? yearText = GetSelectedComboBoxText(cbPayrollYear);
+        SetStatusMessage($"Đã tải bảng tiền công tháng {month:D2}/{yearText ?? DateTime.Today.Year.ToString()}");
+    }
+
+    #endregion
+
+    #region Tab 05: Thông tin cá nhân & Đổi mật khẩu
+
+    private void OnRefreshProfileClick(object? sender, RoutedEventArgs e)
+    {
+        LoadProfileFromDatabase();
+        SetStatusMessage("Đã làm mới thông tin cá nhân từ cơ sở dữ liệu");
+    }
+
+    private void OnSaveProfileClick(object? sender, RoutedEventArgs e)
+    {
+        if (_currentAccount is null)
+        {
+            return;
+        }
+
+        string fullName = txtFullName.Text ?? string.Empty;
+        string? gender = GetSelectedComboBoxText(cbGender);
+        DateTime? birthDate = dpBirthDate.SelectedDate?.Date;
+        string? phone = txtPhone.Text;
+        string? email = txtEmail.Text;
+        string? address = txtAddress.Text;
+
+        OperationResult result = _employeeService.UpdatePersonalProfile(
+            _currentAccount.Id,
+            fullName,
+            gender,
+            birthDate,
+            phone,
+            email,
+            address);
+
+        if (!result.Success)
+        {
+            SetStatusMessage(result.Message, isError: true);
+            return;
+        }
+
+        LoadProfileFromDatabase();
+        SetStatusMessage(result.Message);
+    }
+
+    private void OnChangePasswordClick(object? sender, RoutedEventArgs e)
+    {
+        if (_currentAccount is null)
+        {
+            return;
+        }
+
+        string currentPassword = txtCurrentPassword.Text ?? string.Empty;
+        string newPassword = txtNewPassword.Text ?? string.Empty;
+        string confirmPassword = txtConfirmNewPassword.Text ?? string.Empty;
+
+        OperationResult result = _employeeService.ChangePassword(
+            _currentAccount.Id,
+            currentPassword,
+            newPassword,
+            confirmPassword);
+
+        if (!result.Success)
+        {
+            SetStatusMessage(result.Message, isError: true);
+            return;
+        }
+
+        txtCurrentPassword.Text = string.Empty;
+        txtNewPassword.Text = string.Empty;
+        txtConfirmNewPassword.Text = string.Empty;
+        SetStatusMessage(result.Message);
+    }
+
+    #endregion
+
+    private static string? GetSelectedComboBoxText(ComboBox comboBox) =>
+        UiHelper.GetSelectedComboBoxText(comboBox);
 }
