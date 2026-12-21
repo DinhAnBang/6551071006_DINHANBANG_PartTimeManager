@@ -1175,7 +1175,7 @@ public sealed class AdminService
                     WorkedHours, Status, AdjustReason, UpdatedAt)
                 VALUES ($code, $assignmentId, $in, $out, $hours, $status, $reason, $updatedAt);
                 """;
-            insCmd.Parameters.AddWithValue("$code", $"CC{dbAssignmentId:D3}");
+            insCmd.Parameters.AddWithValue("$code", DatabaseInitializer.GenerateNextAttendanceCode(connection, transaction));
             insCmd.Parameters.AddWithValue("$assignmentId", dbAssignmentId);
             insCmd.Parameters.AddWithValue("$in", (object?)inText ?? DBNull.Value);
             insCmd.Parameters.AddWithValue("$out", (object?)outText ?? DBNull.Value);

@@ -283,7 +283,7 @@ public sealed class EmployeeService
                 INSERT INTO Attendances (AttendanceCode, AssignmentId, ActualCheckIn, ActualCheckOut, WorkedHours, Status, UpdatedAt)
                 VALUES ($code, $assignmentId, $checkIn, NULL, 0, 'Đang làm việc', $updatedAt);
                 """;
-            insertAtt.Parameters.AddWithValue("$code", $"CC{assignmentId:D3}");
+            insertAtt.Parameters.AddWithValue("$code", DatabaseInitializer.GenerateNextAttendanceCode(connection, transaction));
             insertAtt.Parameters.AddWithValue("$assignmentId", assignmentId);
             insertAtt.Parameters.AddWithValue("$checkIn", checkInText);
             insertAtt.Parameters.AddWithValue("$updatedAt", updatedAt);
