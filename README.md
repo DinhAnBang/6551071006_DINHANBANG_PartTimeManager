@@ -17,7 +17,7 @@
 
 ## Giới thiệu
 
-PartTimeManager là ứng dụng desktop viết bằng C# và Avalonia UI, dành cho cửa hàng hoặc đơn vị có nhân viên làm việc theo ca. Ứng dụng cung cấp hai khu vực sử dụng: **Quản trị viên** để quản lý dữ liệu và **Nhân viên** để xem lịch, chấm công, theo dõi tiền công và cập nhật hồ sơ. Dữ liệu được lưu cục bộ bằng SQLite.
+PartTimeManager là ứng dụng desktop viết bằng C# và Avalonia UI, dành cho đơn vị có nhân viên làm việc theo ca. Ứng dụng cung cấp hai khu vực sử dụng: Quản trị viên để quản lý dữ liệu và Nhân viên để xem lịch, chấm công, theo dõi tiền công và cập nhật hồ sơ. Dữ liệu được lưu cục bộ bằng SQLite.
 
 ## Chức năng chính
 
@@ -81,9 +81,14 @@ Các tài khoản mặc định được tạo khi ứng dụng khởi tạo d�
 | Vai trò | Tên đăng nhập | Mật khẩu |
 |---|---|---|
 | Quản trị viên | `admin` | `admin123` |
-| Nhân viên | `employee` | `employee123` |
+| Nhân viên demo 1 — có ca hôm nay để thử chấm công | `employee` | `employee123` |
+| Nhân viên demo 2 | `demo02` | `demo123` |
+| Nhân viên demo 3 | `demo03` | `demo123` |
+| Nhân viên demo 4 | `demo04` | `demo123` |
+| Nhân viên demo 5 | `demo05` | `demo123` |
 
-> **Lưu ý bảo mật:** Đây là tài khoản/mật khẩu mặc định phục vụ demo và được seed trong source. Chỉ dùng với dữ liệu thử nghiệm cục bộ; không dùng cho tài khoản hoặc dữ liệu thật. Hãy đổi hoặc loại bỏ thông tin mặc định trước khi triển khai cho người dùng thực tế. Mật khẩu của tài khoản được lưu dưới dạng hash trong SQLite.
+> **Lưu ý dữ liệu demo và bảo mật:** Ứng dụng tự tạo các tài khoản, ca làm, phân công, chấm công mẫu và bảng lương mẫu khi khởi tạo SQLite. Các tài khoản/mật khẩu trên chỉ phục vụ demo; không dùng với dữ liệu thật. Hãy đổi hoặc loại bỏ thông tin mặc định trước khi triển khai cho người dùng thực tế. Mật khẩu được lưu dưới dạng hash trong SQLite.
+
 
 ## Ảnh giao diện
 

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using Microsoft.Data.Sqlite;
 using PartTimeManager.Models;
@@ -117,7 +118,12 @@ public static class DatabaseInitializer
 
         EnsureAccountProfileColumns(connection);
         SeedDefaultAccounts(connection);
+        SeedDemoAccounts(connection);
         EnsureEmployeeRecordsForAccounts(connection);
+        SeedDemoEmployeeProfiles(connection);
+        SeedDemoShifts(connection);
+        SeedDemoAssignments(connection);
+        SeedDemoPayrolls(connection);
     }
 
     private static void EnsureAccountProfileColumns(SqliteConnection connection)
@@ -192,6 +198,322 @@ public static class DatabaseInitializer
             FROM Accounts
             WHERE Role = 'Employee';
             """;
+        cmd.ExecuteNonQuery();
+    }
+
+    private static void SeedDemoAccounts(SqliteConnection connection)
+    {
+        string createdAt = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
+        (string Code, string Username, string Password, string FullName, string Gender, string BirthDate, string Phone, string Email)[] demoAccounts =
+        [
+            ("NV002", "demo02", "demo123", "Trần Quốc Bảo", "Nam", "2002-04-18", "0902000002", "bao.demo@example.com"),
+            ("NV003", "demo03", "demo123", "Lê Thu Hà", "Nữ", "2003-09-06", "0902000003", "ha.demo@example.com"),
+            ("NV004", "demo04", "demo123", "Phạm Minh Khoa", "Nam", "2001-12-21", "0902000004", "khoa.demo@example.com"),
+            ("NV005", "demo05", "demo123", "Võ Ngọc Mai", "Nữ", "2002-07-14", "0902000005", "mai.demo@example.com")
+        ];
+
+        using SqliteTransaction transaction = connection.BeginTransaction();
+        foreach (var account in demoAccounts)
+        {
+            using SqliteCommand insertCmd = connection.CreateCommand();
+            insertCmd.Transaction = transaction;
+            insertCmd.CommandText = """
+                INSERT OR IGNORE INTO Accounts (
+                    AccountCode, Username, PasswordHash, Role, FullName, Gender,
+                    DateOfBirth, Phone, Email, IsActive, CreatedAt)
+                VALUES (
+                    $code, $username, $passwordHash, 'Employee', $fullName, $gender,
+                    $birthDate, $phone, $email, 1, $createdAt);
+                """;
+            insertCmd.Parameters.AddWithValue("$code", account.Code);
+            insertCmd.Parameters.AddWithValue("$username", account.Username);
+            insertCmd.Parameters.AddWithValue("$passwordHash", PasswordHasher.Hash(account.Password));
+            insertCmd.Parameters.AddWithValue("$fullName", account.FullName);
+            insertCmd.Parameters.AddWithValue("$gender", account.Gender);
+            insertCmd.Parameters.AddWithValue("$birthDate", account.BirthDate);
+            insertCmd.Parameters.AddWithValue("$phone", account.Phone);
+            insertCmd.Parameters.AddWithValue("$email", account.Email);
+            insertCmd.Parameters.AddWithValue("$createdAt", createdAt);
+            insertCmd.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
+    }
+
+    private static void SeedDemoEmployeeProfiles(SqliteConnection connection)
+    {
+        // Upgrade only the untouched starter employee. Any profile edited by the user is preserved.
+        using (SqliteCommand accountCmd = connection.CreateCommand())
+        {
+            accountCmd.CommandText = """
+                UPDATE Accounts
+                SET FullName = 'Nguyễn Minh Anh', Gender = 'Nữ', DateOfBirth = '2002-05-12',
+                    Phone = '0902000001', Email = 'minhanh.demo@example.com',
+                    Address = 'Hải Châu, Đà Nẵng'
+                WHERE Username = 'employee' AND FullName = 'Nhân viên';
+                """;
+            accountCmd.ExecuteNonQuery();
+        }
+
+        using (SqliteCommand employeeCmd = connection.CreateCommand())
+        {
+            employeeCmd.CommandText = """
+                UPDATE Employees
+                SET FullName = 'Nguyễn Minh Anh', Gender = 'Nữ', DateOfBirth = '2002-05-12',
+                    Phone = '0902000001', Email = 'minhanh.demo@example.com',
+                    Address = 'Hải Châu, Đà Nẵng', Position = 'Thu ngân',
+                    HourlyRate = 35000, StartDate = '2026-09-01'
+                WHERE EmployeeCode = 'NV001' AND FullName = 'Nhân viên';
+                """;
+            employeeCmd.ExecuteNonQuery();
+        }
+
+        (string Code, string Username, string Position, double HourlyRate, string StartDate)[] employeeProfiles =
+        [
+            ("NV002", "demo02", "Phục vụ", 32000, "2026-09-08"),
+            ("NV003", "demo03", "Thu ngân", 35000, "2026-09-15"),
+            ("NV004", "demo04", "Pha chế", 38000, "2026-10-01"),
+            ("NV005", "demo05", "Phục vụ", 32000, "2026-10-12")
+        ];
+
+        foreach (var profile in employeeProfiles)
+        {
+            using SqliteCommand employeeCmd = connection.CreateCommand();
+            employeeCmd.CommandText = """
+                INSERT OR IGNORE INTO Employees (
+                    AccountId, EmployeeCode, FullName, Gender, DateOfBirth, Phone,
+                    Email, Position, HourlyRate, StartDate, WorkStatus)
+                SELECT Id, $code, FullName, Gender, DateOfBirth, Phone,
+                       Email, $position, $hourlyRate, $startDate, 'Đang làm việc'
+                FROM Accounts
+                WHERE Username = $username AND Role = 'Employee';
+                """;
+            employeeCmd.Parameters.AddWithValue("$code", profile.Code);
+            employeeCmd.Parameters.AddWithValue("$username", profile.Username);
+            employeeCmd.Parameters.AddWithValue("$position", profile.Position);
+            employeeCmd.Parameters.AddWithValue("$hourlyRate", profile.HourlyRate);
+            employeeCmd.Parameters.AddWithValue("$startDate", profile.StartDate);
+            employeeCmd.ExecuteNonQuery();
+
+            using SqliteCommand completeProfileCmd = connection.CreateCommand();
+            completeProfileCmd.CommandText = """
+                UPDATE Employees
+                SET Position = $position, HourlyRate = $hourlyRate, StartDate = $startDate
+                WHERE EmployeeCode = $code AND Position = '' AND HourlyRate = 0;
+                """;
+            completeProfileCmd.Parameters.AddWithValue("$code", profile.Code);
+            completeProfileCmd.Parameters.AddWithValue("$position", profile.Position);
+            completeProfileCmd.Parameters.AddWithValue("$hourlyRate", profile.HourlyRate);
+            completeProfileCmd.Parameters.AddWithValue("$startDate", profile.StartDate);
+            completeProfileCmd.ExecuteNonQuery();
+        }
+    }
+
+    private static void SeedDemoShifts(SqliteConnection connection)
+    {
+        (string Code, string Name, string Start, string End)[] shifts =
+        [
+            ("DEMO-S", "Ca sáng", "08:00", "12:00"),
+            ("DEMO-C", "Ca chiều", "13:00", "17:00"),
+            ("DEMO-T", "Ca tối", "18:00", "22:00")
+        ];
+
+        foreach (var shift in shifts)
+        {
+            using SqliteCommand cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                INSERT OR IGNORE INTO Shifts (ShiftCode, ShiftName, StartTime, EndTime)
+                VALUES ($code, $name, $start, $end);
+                """;
+            cmd.Parameters.AddWithValue("$code", shift.Code);
+            cmd.Parameters.AddWithValue("$name", shift.Name);
+            cmd.Parameters.AddWithValue("$start", shift.Start);
+            cmd.Parameters.AddWithValue("$end", shift.End);
+            cmd.ExecuteNonQuery();
+        }
+    }
+
+    private static void SeedDemoAssignments(SqliteConnection connection)
+    {
+        DateTime today = DateTime.Today;
+        string[] employeeCodes = ["NV001", "NV002", "NV003", "NV004", "NV005"];
+        string[] shiftCodes = ["DEMO-S", "DEMO-C", "DEMO-T"];
+
+        bool seedHistory;
+        using (SqliteCommand historyCmd = connection.CreateCommand())
+        {
+            historyCmd.CommandText = "SELECT COUNT(*) FROM ShiftAssignments WHERE AssignmentCode LIKE 'DEMO-HIST-%';";
+            seedHistory = Convert.ToInt64(historyCmd.ExecuteScalar(), CultureInfo.InvariantCulture) == 0;
+        }
+
+        // Seed the historical sample once so later launches do not keep adding synthetic history.
+        if (seedHistory)
+        {
+            for (int dayOffset = 1; dayOffset <= 9; dayOffset++)
+            {
+                DateTime workDate = today.AddDays(-dayOffset);
+                for (int employeeIndex = 0; employeeIndex < employeeCodes.Length; employeeIndex++)
+                {
+                    string shiftCode = shiftCodes[(dayOffset + employeeIndex) % shiftCodes.Length];
+                    int scenario = (dayOffset + employeeIndex) % 7;
+
+                    if (scenario == 0)
+                    {
+                        InsertDemoAssignment(connection, employeeCodes[employeeIndex], shiftCode, workDate,
+                            null, null, 0, "Vắng mặt", "DEMO-HIST");
+                        continue;
+                    }
+
+                    string scheduledStart = shiftCode switch
+                    {
+                        "DEMO-S" => "08:00",
+                        "DEMO-C" => "13:00",
+                        _ => "18:00"
+                    };
+                    string scheduledEnd = shiftCode switch
+                    {
+                        "DEMO-S" => "12:00",
+                        "DEMO-C" => "17:00",
+                        _ => "22:00"
+                    };
+
+                    TimeSpan start = TimeSpan.ParseExact(scheduledStart, "hh\\:mm", CultureInfo.InvariantCulture);
+                    TimeSpan end = TimeSpan.ParseExact(scheduledEnd, "hh\\:mm", CultureInfo.InvariantCulture);
+                    string actualIn;
+                    string actualOut;
+                    string status;
+                    if (scenario == 1)
+                    {
+                        actualIn = (start + TimeSpan.FromMinutes(12)).ToString(@"hh\:mm", CultureInfo.InvariantCulture);
+                        actualOut = scheduledEnd;
+                        status = "Đi muộn";
+                    }
+                    else if (scenario == 2)
+                    {
+                        actualIn = scheduledStart;
+                        actualOut = (end - TimeSpan.FromMinutes(20)).ToString(@"hh\:mm", CultureInfo.InvariantCulture);
+                        status = "Về sớm";
+                    }
+                    else
+                    {
+                        actualIn = (start - TimeSpan.FromMinutes(5)).ToString(@"hh\:mm", CultureInfo.InvariantCulture);
+                        actualOut = (end + TimeSpan.FromMinutes(5)).ToString(@"hh\:mm", CultureInfo.InvariantCulture);
+                        status = "Đã hoàn thành";
+                    }
+
+                    double hours = (TimeSpan.ParseExact(actualOut, "hh\\:mm", CultureInfo.InvariantCulture) -
+                                    TimeSpan.ParseExact(actualIn, "hh\\:mm", CultureInfo.InvariantCulture)).TotalHours;
+                    InsertDemoAssignment(connection, employeeCodes[employeeIndex], shiftCode, workDate,
+                        actualIn, actualOut, Math.Round(hours, 2), status, "DEMO-HIST");
+                }
+            }
+        }
+
+        // Today's sample includes one employee ready to demonstrate live check-in/check-out.
+        InsertDemoAssignment(connection, "NV001", "DEMO-S", today,
+            "07:56", "12:04", 4.13, "Đã hoàn thành", "DEMO-TODAY");
+        InsertDemoAssignment(connection, "NV001", "DEMO-T", today, null, null, 0, null, "DEMO-TODAY");
+        InsertDemoAssignment(connection, "NV002", "DEMO-S", today,
+            "07:56", "12:04", 4.13, "Đã hoàn thành", "DEMO-TODAY");
+        InsertDemoAssignment(connection, "NV003", "DEMO-C", today,
+            "13:12", "17:00", 3.8, "Đi muộn", "DEMO-TODAY");
+        InsertDemoAssignment(connection, "NV004", "DEMO-T", today,
+            null, null, 0, "Vắng mặt", "DEMO-TODAY");
+        InsertDemoAssignment(connection, "NV005", "DEMO-C", today, null, null, 0, null, "DEMO-TODAY");
+    }
+
+    private static void InsertDemoAssignment(
+        SqliteConnection connection,
+        string employeeCode,
+        string shiftCode,
+        DateTime workDate,
+        string? actualCheckIn,
+        string? actualCheckOut,
+        double workedHours,
+        string? attendanceStatus,
+        string codePrefix)
+    {
+        string dateText = workDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        string assignmentCode = $"{codePrefix}-{workDate:yyyyMMdd}-{employeeCode}-{shiftCode}";
+        string status = attendanceStatus ?? "Chưa vào ca";
+
+        using (SqliteCommand assignmentCmd = connection.CreateCommand())
+        {
+            assignmentCmd.CommandText = """
+                INSERT OR IGNORE INTO ShiftAssignments (AssignmentCode, WorkDate, EmployeeId, ShiftId, Status)
+                SELECT $assignmentCode, $workDate, e.Id, s.Id, $status
+                FROM Employees e
+                INNER JOIN Shifts s ON s.ShiftCode = $shiftCode
+                WHERE e.EmployeeCode = $employeeCode;
+                """;
+            assignmentCmd.Parameters.AddWithValue("$assignmentCode", assignmentCode);
+            assignmentCmd.Parameters.AddWithValue("$workDate", dateText);
+            assignmentCmd.Parameters.AddWithValue("$status", status);
+            assignmentCmd.Parameters.AddWithValue("$shiftCode", shiftCode);
+            assignmentCmd.Parameters.AddWithValue("$employeeCode", employeeCode);
+            assignmentCmd.ExecuteNonQuery();
+        }
+
+        if (attendanceStatus is null)
+        {
+            return;
+        }
+
+        using SqliteCommand attendanceCmd = connection.CreateCommand();
+        attendanceCmd.CommandText = """
+            INSERT OR IGNORE INTO Attendances (
+                AttendanceCode, AssignmentId, ActualCheckIn, ActualCheckOut,
+                WorkedHours, Status, UpdatedAt)
+            SELECT $attendanceCode, sa.Id, $actualCheckIn, $actualCheckOut,
+                   $workedHours, $status, $updatedAt
+            FROM ShiftAssignments sa
+            WHERE sa.AssignmentCode = $assignmentCode;
+            """;
+        attendanceCmd.Parameters.AddWithValue("$attendanceCode", $"DCC-{codePrefix}-{workDate:yyyyMMdd}-{employeeCode}-{shiftCode}");
+        attendanceCmd.Parameters.AddWithValue("$assignmentCode", assignmentCode);
+        attendanceCmd.Parameters.AddWithValue("$actualCheckIn", (object?)actualCheckIn ?? DBNull.Value);
+        attendanceCmd.Parameters.AddWithValue("$actualCheckOut", (object?)actualCheckOut ?? DBNull.Value);
+        attendanceCmd.Parameters.AddWithValue("$workedHours", workedHours);
+        attendanceCmd.Parameters.AddWithValue("$status", attendanceStatus);
+        attendanceCmd.Parameters.AddWithValue("$updatedAt", DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+        attendanceCmd.ExecuteNonQuery();
+    }
+
+    private static void SeedDemoPayrolls(SqliteConnection connection)
+    {
+        int month = DateTime.Today.Month;
+        int year = DateTime.Today.Year;
+        string monthPrefix = $"{year:D4}-{month:D2}-%";
+        string updatedAt = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
+
+        using SqliteCommand cmd = connection.CreateCommand();
+        cmd.CommandText = """
+            INSERT OR IGNORE INTO Payrolls (
+                EmployeeId, Month, Year, TotalShifts, TotalHours, HourlyRate,
+                TotalAmount, PaymentStatus, PaidAt, UpdatedAt)
+            SELECT
+                e.Id,
+                $month,
+                $year,
+                COUNT(att.Id),
+                ROUND(SUM(att.WorkedHours), 2),
+                e.HourlyRate,
+                ROUND(SUM(att.WorkedHours * e.HourlyRate), 0),
+                CASE WHEN e.EmployeeCode = 'NV002' THEN 'Đã thanh toán' ELSE 'Chưa thanh toán' END,
+                CASE WHEN e.EmployeeCode = 'NV002' THEN $updatedAt ELSE NULL END,
+                $updatedAt
+            FROM Employees e
+            INNER JOIN ShiftAssignments sa ON sa.EmployeeId = e.Id
+            INNER JOIN Attendances att ON att.AssignmentId = sa.Id
+            WHERE sa.WorkDate LIKE $monthPrefix
+              AND att.ActualCheckIn IS NOT NULL
+              AND att.ActualCheckOut IS NOT NULL
+            GROUP BY e.Id, e.EmployeeCode, e.HourlyRate;
+            """;
+        cmd.Parameters.AddWithValue("$month", month);
+        cmd.Parameters.AddWithValue("$year", year);
+        cmd.Parameters.AddWithValue("$monthPrefix", monthPrefix);
+        cmd.Parameters.AddWithValue("$updatedAt", updatedAt);
         cmd.ExecuteNonQuery();
     }
 }
