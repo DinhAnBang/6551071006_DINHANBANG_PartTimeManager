@@ -122,6 +122,7 @@ public static class DatabaseInitializer
         EnsureEmployeeRecordsForAccounts(connection);
         SeedDemoEmployeeProfiles(connection);
         SeedDemoShifts(connection);
+        MigrateDemoAssignmentCodes(connection);
         SeedDemoAssignments(connection);
         SeedDemoPayrolls(connection);
     }
@@ -254,7 +255,6 @@ public static class DatabaseInitializer
 
     private static void SeedDemoEmployeeProfiles(SqliteConnection connection)
     {
-        // Upgrade only the untouched starter employee. Any profile edited by the user is preserved.
         using (SqliteCommand accountCmd = connection.CreateCommand())
         {
             accountCmd.CommandText = """
@@ -359,6 +359,49 @@ public static class DatabaseInitializer
         }
     }
 
+    private static void MigrateDemoAssignmentCodes(SqliteConnection connection)
+    {
+        var legacyIds = new System.Collections.Generic.List<long>();
+        using (SqliteCommand findCmd = connection.CreateCommand())
+        {
+            findCmd.CommandText = "SELECT Id FROM ShiftAssignments WHERE AssignmentCode LIKE 'DEMO-%' ORDER BY WorkDate DESC, Id;";
+            using SqliteDataReader reader = findCmd.ExecuteReader();
+            while (reader.Read())
+            {
+                legacyIds.Add(reader.GetInt64(0));
+            }
+        }
+
+        foreach (long id in legacyIds)
+        {
+            using SqliteCommand updateCmd = connection.CreateCommand();
+            updateCmd.CommandText = "UPDATE ShiftAssignments SET AssignmentCode = $code WHERE Id = $id;";
+            updateCmd.Parameters.AddWithValue("$code", GenerateNextAssignmentCode(connection));
+            updateCmd.Parameters.AddWithValue("$id", id);
+            updateCmd.ExecuteNonQuery();
+        }
+    }
+
+    private static string GenerateNextAssignmentCode(SqliteConnection connection)
+    {
+        int maxNumber = 0;
+        using SqliteCommand cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT AssignmentCode FROM ShiftAssignments;";
+        using SqliteDataReader reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            string code = reader.GetString(0);
+            if (code.StartsWith("PC", StringComparison.OrdinalIgnoreCase) &&
+                int.TryParse(code[2..], NumberStyles.None, CultureInfo.InvariantCulture, out int number) &&
+                number > maxNumber)
+            {
+                maxNumber = number;
+            }
+        }
+
+        return $"PC{maxNumber + 1:D6}";
+    }
+
     private static void SeedDemoAssignments(SqliteConnection connection)
     {
         DateTime today = DateTime.Today;
@@ -368,11 +411,21 @@ public static class DatabaseInitializer
         bool seedHistory;
         using (SqliteCommand historyCmd = connection.CreateCommand())
         {
-            historyCmd.CommandText = "SELECT COUNT(*) FROM ShiftAssignments WHERE AssignmentCode LIKE 'DEMO-HIST-%';";
+            historyCmd.CommandText = "SELECT COUNT(*) FROM Attendances WHERE AttendanceCode LIKE 'DCC-DEMO-HIST-%';";
             seedHistory = Convert.ToInt64(historyCmd.ExecuteScalar(), CultureInfo.InvariantCulture) == 0;
         }
 
-        // Seed the historical sample once so later launches do not keep adding synthetic history.
+        InsertDemoAssignment(connection, "NV001", "DEMO-S", today,
+            "07:56", "12:04", 4.13, "Đã hoàn thành", "DEMO-TODAY");
+        InsertDemoAssignment(connection, "NV001", "DEMO-T", today, null, null, 0, null, "DEMO-TODAY");
+        InsertDemoAssignment(connection, "NV002", "DEMO-S", today,
+            "07:56", "12:04", 4.13, "Đã hoàn thành", "DEMO-TODAY");
+        InsertDemoAssignment(connection, "NV003", "DEMO-C", today,
+            "13:12", "17:00", 3.8, "Đi muộn", "DEMO-TODAY");
+        InsertDemoAssignment(connection, "NV004", "DEMO-T", today,
+            null, null, 0, "Vắng mặt", "DEMO-TODAY");
+        InsertDemoAssignment(connection, "NV005", "DEMO-C", today, null, null, 0, null, "DEMO-TODAY");
+
         if (seedHistory)
         {
             for (int dayOffset = 1; dayOffset <= 9; dayOffset++)
@@ -435,17 +488,6 @@ public static class DatabaseInitializer
             }
         }
 
-        // Today's sample includes one employee ready to demonstrate live check-in/check-out.
-        InsertDemoAssignment(connection, "NV001", "DEMO-S", today,
-            "07:56", "12:04", 4.13, "Đã hoàn thành", "DEMO-TODAY");
-        InsertDemoAssignment(connection, "NV001", "DEMO-T", today, null, null, 0, null, "DEMO-TODAY");
-        InsertDemoAssignment(connection, "NV002", "DEMO-S", today,
-            "07:56", "12:04", 4.13, "Đã hoàn thành", "DEMO-TODAY");
-        InsertDemoAssignment(connection, "NV003", "DEMO-C", today,
-            "13:12", "17:00", 3.8, "Đi muộn", "DEMO-TODAY");
-        InsertDemoAssignment(connection, "NV004", "DEMO-T", today,
-            null, null, 0, "Vắng mặt", "DEMO-TODAY");
-        InsertDemoAssignment(connection, "NV005", "DEMO-C", today, null, null, 0, null, "DEMO-TODAY");
     }
 
     private static void InsertDemoAssignment(
@@ -460,11 +502,12 @@ public static class DatabaseInitializer
         string codePrefix)
     {
         string dateText = workDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        string assignmentCode = $"{codePrefix}-{workDate:yyyyMMdd}-{employeeCode}-{shiftCode}";
         string status = attendanceStatus ?? "Chưa vào ca";
+        long? assignmentId = FindDemoAssignmentId(connection, employeeCode, shiftCode, dateText);
 
-        using (SqliteCommand assignmentCmd = connection.CreateCommand())
+        if (assignmentId is null)
         {
+            using SqliteCommand assignmentCmd = connection.CreateCommand();
             assignmentCmd.CommandText = """
                 INSERT OR IGNORE INTO ShiftAssignments (AssignmentCode, WorkDate, EmployeeId, ShiftId, Status)
                 SELECT $assignmentCode, $workDate, e.Id, s.Id, $status
@@ -472,15 +515,16 @@ public static class DatabaseInitializer
                 INNER JOIN Shifts s ON s.ShiftCode = $shiftCode
                 WHERE e.EmployeeCode = $employeeCode;
                 """;
-            assignmentCmd.Parameters.AddWithValue("$assignmentCode", assignmentCode);
+            assignmentCmd.Parameters.AddWithValue("$assignmentCode", GenerateNextAssignmentCode(connection));
             assignmentCmd.Parameters.AddWithValue("$workDate", dateText);
             assignmentCmd.Parameters.AddWithValue("$status", status);
             assignmentCmd.Parameters.AddWithValue("$shiftCode", shiftCode);
             assignmentCmd.Parameters.AddWithValue("$employeeCode", employeeCode);
             assignmentCmd.ExecuteNonQuery();
+            assignmentId = FindDemoAssignmentId(connection, employeeCode, shiftCode, dateText);
         }
 
-        if (attendanceStatus is null)
+        if (assignmentId is null || attendanceStatus is null)
         {
             return;
         }
@@ -490,19 +534,45 @@ public static class DatabaseInitializer
             INSERT OR IGNORE INTO Attendances (
                 AttendanceCode, AssignmentId, ActualCheckIn, ActualCheckOut,
                 WorkedHours, Status, UpdatedAt)
-            SELECT $attendanceCode, sa.Id, $actualCheckIn, $actualCheckOut,
+            SELECT $attendanceCode, $assignmentId, $actualCheckIn, $actualCheckOut,
                    $workedHours, $status, $updatedAt
             FROM ShiftAssignments sa
-            WHERE sa.AssignmentCode = $assignmentCode;
+            WHERE sa.Id = $assignmentId;
             """;
         attendanceCmd.Parameters.AddWithValue("$attendanceCode", $"DCC-{codePrefix}-{workDate:yyyyMMdd}-{employeeCode}-{shiftCode}");
-        attendanceCmd.Parameters.AddWithValue("$assignmentCode", assignmentCode);
+        attendanceCmd.Parameters.AddWithValue("$assignmentId", assignmentId.Value);
         attendanceCmd.Parameters.AddWithValue("$actualCheckIn", (object?)actualCheckIn ?? DBNull.Value);
         attendanceCmd.Parameters.AddWithValue("$actualCheckOut", (object?)actualCheckOut ?? DBNull.Value);
         attendanceCmd.Parameters.AddWithValue("$workedHours", workedHours);
         attendanceCmd.Parameters.AddWithValue("$status", attendanceStatus);
         attendanceCmd.Parameters.AddWithValue("$updatedAt", DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
         attendanceCmd.ExecuteNonQuery();
+    }
+
+    private static long? FindDemoAssignmentId(
+        SqliteConnection connection,
+        string employeeCode,
+        string shiftCode,
+        string workDate)
+    {
+        using SqliteCommand cmd = connection.CreateCommand();
+        cmd.CommandText = """
+            SELECT sa.Id
+            FROM ShiftAssignments sa
+            INNER JOIN Employees e ON e.Id = sa.EmployeeId
+            INNER JOIN Shifts s ON s.Id = sa.ShiftId
+            WHERE sa.WorkDate = $workDate
+              AND e.EmployeeCode = $employeeCode
+              AND s.ShiftCode = $shiftCode
+            LIMIT 1;
+            """;
+        cmd.Parameters.AddWithValue("$workDate", workDate);
+        cmd.Parameters.AddWithValue("$employeeCode", employeeCode);
+        cmd.Parameters.AddWithValue("$shiftCode", shiftCode);
+        object? result = cmd.ExecuteScalar();
+        return result is null || result == DBNull.Value
+            ? null
+            : Convert.ToInt64(result, CultureInfo.InvariantCulture);
     }
 
     private static void SeedDemoPayrolls(SqliteConnection connection)

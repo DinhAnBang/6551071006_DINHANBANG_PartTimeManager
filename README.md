@@ -8,12 +8,12 @@
 
 ## Thông tin sinh viên
 
-| Mục | Thông tin |
-|---|---|
-| Họ và tên | Đinh An Bằng |
-| MSSV | 6551071006 |
-| Môn học | Lập trình trực quan |
-| Đề tài | PartTimeManager — Ứng dụng quản lý nhân viên part-time |
+| Mục         | Thông tin                                                    |
+| ------------ | ------------------------------------------------------------- |
+| Họ và tên | Đinh An Bang                                                 |
+| MSSV         | 6551071006                                                    |
+| Môn học    | Lập trình trực quan                                        |
+| Đề tài    | PartTimeManager — Ứng dụng quản lý nhân viên part-time |
 
 ## Giới thiệu
 
@@ -72,23 +72,14 @@ Thư mục publish mặc định:
 PartTimeManager/bin/Release/net8.0/win-x64/publish/
 ```
 
-Nén nội dung thư mục `publish` thành file ZIP để phân phối. Sau khi tạo GitHub Release hoặc tải file lên Google Drive, cập nhật liên kết ở mục **Bản phát hành** bên dưới.
-
 ## Tài khoản demo
 
 Các tài khoản mặc định được tạo khi ứng dụng khởi tạo dữ liệu:
 
-| Vai trò | Tên đăng nhập | Mật khẩu |
-|---|---|---|
-| Quản trị viên | `admin` | `admin123` |
-| Nhân viên demo 1 — có ca hôm nay để thử chấm công | `employee` | `employee123` |
-| Nhân viên demo 2 | `demo02` | `demo123` |
-| Nhân viên demo 3 | `demo03` | `demo123` |
-| Nhân viên demo 4 | `demo04` | `demo123` |
-| Nhân viên demo 5 | `demo05` | `demo123` |
-
-> **Lưu ý dữ liệu demo và bảo mật:** Ứng dụng tự tạo các tài khoản, ca làm, phân công, chấm công mẫu và bảng lương mẫu khi khởi tạo SQLite. Các tài khoản/mật khẩu trên chỉ phục vụ demo; không dùng với dữ liệu thật. Hãy đổi hoặc loại bỏ thông tin mặc định trước khi triển khai cho người dùng thực tế. Mật khẩu được lưu dưới dạng hash trong SQLite.
-
+| Vai trò         | Tên đăng nhập | Mật khẩu      |
+| ---------------- | ----------------- | --------------- |
+| Quản trị viên | `admin`         | `admin123`    |
+| Nhân viên 1    | `employee`      | `employee123` |
 
 ## Ảnh giao diện
 

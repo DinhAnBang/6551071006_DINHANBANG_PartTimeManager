@@ -77,15 +77,15 @@ public partial class AdminWindow : Window
             ? UiHelper.SidebarActiveBorderBrush
             : UiHelper.SidebarDefaultBorderBrush;
 
-        (txtPageTitle.Text, txtPageSubtitle.Text) = pageIndex switch
+        txtPageTitle.Text = pageIndex switch
         {
-            0 => ("Tổng quan hệ thống", "Theo dõi nhanh nhân sự, ca làm việc, chấm công và tiền công"),
-            1 => ("Quản lý nhân viên", "Tìm kiếm, thêm mới và cập nhật hồ sơ nhân viên part-time"),
-            2 => ("Quản lý ca làm & phân công", "Thiết lập khung giờ ca làm và sắp xếp lịch cho nhân viên"),
-            3 => ("Quản lý chấm công", "Theo dõi giờ vào/ra thực tế và điều chỉnh dữ liệu chấm công"),
-            4 => ("Quản lý tiền công", "Tổng hợp giờ làm, tính lương theo tháng và xác nhận thanh toán"),
-            5 => ("Trang cá nhân", "Xem hồ sơ đầy đủ, cập nhật thông tin quản lý và bảo mật tài khoản"),
-            _ => ("PartTimeManager", string.Empty)
+            0 => "Tổng quan hệ thống",
+            1 => "Quản lý nhân viên",
+            2 => "Quản lý ca làm & phân công",
+            3 => "Quản lý chấm công",
+            4 => "Quản lý tiền công",
+            5 => "Trang cá nhân",
+            _ => "PartTimeManager"
         };
     }
 
@@ -111,6 +111,14 @@ public partial class AdminWindow : Window
         }
 
         SetStatusMessage($"Đã làm mới: {txtPageTitle.Text}.");
+    }
+
+    private void OnWindowDragPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            BeginMoveDrag(e);
+        }
     }
 
     private void OnShowEmployeePasswordChanged(object? sender, RoutedEventArgs e)
@@ -233,7 +241,6 @@ public partial class AdminWindow : Window
         _isSuppressingEvents = true;
         try
         {
-            // Assign dropdowns
             int? prevAssignShift = (cbAssignShift.SelectedItem as ShiftSelectOption)?.Id;
             cbAssignShift.ItemsSource = shifts;
             int assignShiftIdx = prevAssignShift.HasValue ? shifts.FindIndex(s => s.Id == prevAssignShift.Value) : -1;
@@ -244,7 +251,6 @@ public partial class AdminWindow : Window
             int assignEmpIdx = prevAssignEmp.HasValue ? activeEmployees.FindIndex(e => e.Id == prevAssignEmp.Value) : -1;
             cbAssignEmployee.SelectedIndex = assignEmpIdx >= 0 ? assignEmpIdx : (activeEmployees.Count > 0 ? 0 : -1);
 
-            // Filter dropdowns
             PopulateEmployeeFilterCombo(cbShiftFilterEmployee, allEmployees);
             PopulateShiftFilterCombo(cbShiftFilterShift, shifts);
             PopulateEmployeeFilterCombo(cbAttendanceEmployee, allEmployees);
@@ -287,23 +293,17 @@ public partial class AdminWindow : Window
         txtAdminName.Text = "Quản trị viên";
         txtAdminInitials.Text = "QT";
         txtDashActiveEmployees.Text = "0 nhân viên";
-        txtDashEmployeesNote.Text = "Chưa có dữ liệu nhân viên";
         txtDashTodayShifts.Text = "0 ca";
-        txtDashShiftsNote.Text = "Chưa có ca phân công hôm nay";
         txtDashCheckedIn.Text = "0 / 0";
-        txtDashAttendanceNote.Text = "Chưa có dữ liệu chấm công";
         txtDashMonthlyPayroll.Text = "0 VNĐ";
-        txtDashPayrollNote.Text = "Chưa có bảng lương tháng";
         dgDashboardTodayShifts.ItemsSource = Array.Empty<AdminDashboardShiftItem>();
 
         dgEmployees.ItemsSource = Array.Empty<AdminEmployeeItem>();
-        txtEmployeeCountSummary.Text = "Chưa có nhân viên nào trong hệ thống.";
 
         dgShifts.ItemsSource = Array.Empty<AdminShiftItem>();
         dgShiftAssignments.ItemsSource = Array.Empty<AdminShiftAssignmentItem>();
 
         dgAttendances.ItemsSource = Array.Empty<AdminAttendanceItem>();
-        txtAttendanceSummary.Text = "Chưa có dữ liệu chấm công.";
 
         dgPayroll.ItemsSource = Array.Empty<AdminPayrollItem>();
         dgPayrollDetails.ItemsSource = Array.Empty<AdminPayrollDetailItem>();
@@ -319,26 +319,11 @@ public partial class AdminWindow : Window
         AdminDashboardSummary summary = _adminService.GetDashboardSummary(DateTime.Today);
 
         txtDashActiveEmployees.Text = $"{summary.ActiveEmployees} nhân viên";
-        txtDashEmployeesNote.Text = summary.TotalEmployees == 0
-            ? "Chưa có nhân viên nào"
-            : $"{summary.ActiveEmployees} đang làm việc · {summary.PausedEmployees} tạm nghỉ";
-
         txtDashTodayShifts.Text = $"{summary.TodayShiftsCount} ca";
-        txtDashShiftsNote.Text = summary.ShiftsBreakdownNote;
 
         txtDashCheckedIn.Text = $"{summary.CheckedInCount} / {summary.TodayShiftsCount}";
-        txtDashAttendanceNote.Text = summary.CheckedInCount == 0
-            ? "Chưa có dữ liệu chấm công"
-            : $"{summary.OnTimeCount} đúng giờ · {summary.LateCount} đi muộn";
 
         txtDashMonthlyPayroll.Text = FormatHelper.FormatCurrency(summary.MonthlyPayrollTotal);
-        txtDashPayrollNote.Text = summary.HasCalculatedPayrolls
-            ? (summary.UnpaidPayrollCount > 0
-                ? $"Còn {summary.UnpaidPayrollCount} bảng lương chưa thanh toán"
-                : "Đã thanh toán toàn bộ bảng lương")
-            : (summary.MonthlyPayrollTotal > 0
-                ? "Tạm tính từ các ca đã hoàn thành"
-                : "Chưa có bảng lương tháng");
 
         dgDashboardTodayShifts.ItemsSource = summary.TodayShifts;
     }
@@ -354,9 +339,6 @@ public partial class AdminWindow : Window
 
         List<AdminEmployeeItem> employees = _adminService.GetEmployees(keyword, statusFilter);
         dgEmployees.ItemsSource = employees;
-        txtEmployeeCountSummary.Text = employees.Count == 0
-            ? "Không có nhân viên nào phù hợp."
-            : $"Hiển thị {employees.Count} nhân viên · Nhấp vào dòng để mở hồ sơ và cập nhật trực tiếp.";
     }
 
     private void OnSearchEmployeeClick(object? sender, RoutedEventArgs e)
@@ -384,14 +366,11 @@ public partial class AdminWindow : Window
         LoadEmployees();
     }
 
-    private void OnToggleEmployeePanelClick(object? sender, RoutedEventArgs e)
-    {
-        panelEmployeeForm.IsVisible = !panelEmployeeForm.IsVisible;
-    }
-
     private void OnCloseEmployeePanelClick(object? sender, RoutedEventArgs e)
     {
         panelEmployeeForm.IsVisible = false;
+        _selectedEmployeeDbId = null;
+        dgEmployees.SelectedItem = null;
     }
 
     private void OnAddEmployeeModeClick(object? sender, RoutedEventArgs e)
@@ -405,7 +384,6 @@ public partial class AdminWindow : Window
         dgEmployees.SelectedItem = null;
         panelEmployeeForm.IsVisible = true;
         btnSaveEmployee.Content = "Thêm nhân viên";
-        txtEmployeeFormMode.Text = "Thêm mới";
         txtEmployeeId.Text = _adminService.SuggestNextEmployeeCode();
         txtEmployeeName.Text = string.Empty;
         cbEmployeeGender.SelectedIndex = -1;
@@ -436,7 +414,6 @@ public partial class AdminWindow : Window
         _selectedEmployeeDbId = emp.DbEmployeeId;
         panelEmployeeForm.IsVisible = true;
         btnSaveEmployee.Content = "Lưu thay đổi";
-        txtEmployeeFormMode.Text = "Chỉnh sửa trực tiếp";
         txtEmployeeId.Text = emp.EmployeeId;
         txtEmployeeName.Text = emp.FullName;
         cbEmployeeGender.SelectedIndex = UiHelper.GetGenderIndex(emp.Gender);
@@ -582,7 +559,7 @@ public partial class AdminWindow : Window
         dgShifts.ItemsSource = shifts;
     }
 
-    private void OnClearShiftClick(object? sender, RoutedEventArgs e)
+    private void OnAddShiftModeClick(object? sender, RoutedEventArgs e)
     {
         _selectedShiftDbId = null;
         dgShifts.SelectedItem = null;
@@ -590,7 +567,21 @@ public partial class AdminWindow : Window
         txtShiftName.Text = string.Empty;
         tpShiftStartTime.SelectedTime = null;
         tpShiftEndTime.SelectedTime = null;
-        SetStatusMessage("Đã bỏ chọn ca làm");
+        panelShiftEditor.IsVisible = true;
+        btnSaveShift.Content = "Thêm ca";
+        btnDeleteShift.IsVisible = false;
+        txtShiftId.Focus();
+    }
+
+    private void OnCloseShiftEditorClick(object? sender, RoutedEventArgs e)
+    {
+        panelShiftEditor.IsVisible = false;
+        _selectedShiftDbId = null;
+        dgShifts.SelectedItem = null;
+        txtShiftId.Text = string.Empty;
+        txtShiftName.Text = string.Empty;
+        tpShiftStartTime.SelectedTime = null;
+        tpShiftEndTime.SelectedTime = null;
     }
 
     private void OnShiftSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -601,19 +592,29 @@ public partial class AdminWindow : Window
         }
 
         _selectedShiftDbId = shift.DbShiftId;
+        panelShiftEditor.IsVisible = true;
+        btnSaveShift.Content = "Lưu thay đổi";
+        btnDeleteShift.IsVisible = true;
         txtShiftId.Text = shift.ShiftId;
         txtShiftName.Text = shift.ShiftName;
         tpShiftStartTime.SelectedTime = TimeSpan.TryParse(shift.StartTime, out TimeSpan start) ? start : null;
         tpShiftEndTime.SelectedTime = TimeSpan.TryParse(shift.EndTime, out TimeSpan end) ? end : null;
     }
 
-    private void OnAddShiftClick(object? sender, RoutedEventArgs e)
+    private void OnSaveShiftClick(object? sender, RoutedEventArgs e)
     {
-        OperationResult result = _adminService.AddShift(
-            txtShiftId.Text ?? string.Empty,
-            txtShiftName.Text ?? string.Empty,
-            tpShiftStartTime.SelectedTime,
-            tpShiftEndTime.SelectedTime);
+        OperationResult result = _selectedShiftDbId is int shiftId
+            ? _adminService.UpdateShift(
+                shiftId,
+                txtShiftId.Text ?? string.Empty,
+                txtShiftName.Text ?? string.Empty,
+                tpShiftStartTime.SelectedTime,
+                tpShiftEndTime.SelectedTime)
+            : _adminService.AddShift(
+                txtShiftId.Text ?? string.Empty,
+                txtShiftName.Text ?? string.Empty,
+                tpShiftStartTime.SelectedTime,
+                tpShiftEndTime.SelectedTime);
 
         if (!result.Success)
         {
@@ -621,33 +622,7 @@ public partial class AdminWindow : Window
             return;
         }
 
-        OnClearShiftClick(sender, e);
-        LoadShifts();
-        RefreshReferenceDropdowns();
-        SetStatusMessage(result.Message);
-    }
-
-    private void OnEditShiftClick(object? sender, RoutedEventArgs e)
-    {
-        if (_selectedShiftDbId is null)
-        {
-            SetStatusMessage("Vui lòng chọn một ca làm trong bảng để sửa.", isError: true);
-            return;
-        }
-
-        OperationResult result = _adminService.UpdateShift(
-            _selectedShiftDbId.Value,
-            txtShiftId.Text ?? string.Empty,
-            txtShiftName.Text ?? string.Empty,
-            tpShiftStartTime.SelectedTime,
-            tpShiftEndTime.SelectedTime);
-
-        if (!result.Success)
-        {
-            SetStatusMessage(result.Message, isError: true);
-            return;
-        }
-
+        OnCloseShiftEditorClick(sender, e);
         LoadShifts();
         RefreshReferenceDropdowns();
         LoadShiftAssignments();
@@ -670,7 +645,7 @@ public partial class AdminWindow : Window
             return;
         }
 
-        OnClearShiftClick(sender, e);
+        OnCloseShiftEditorClick(sender, e);
         LoadShifts();
         RefreshReferenceDropdowns();
         SetStatusMessage(result.Message);
@@ -703,6 +678,9 @@ public partial class AdminWindow : Window
         }
 
         _selectedAssignmentDbId = item.DbAssignmentId;
+        panelAssignmentEditor.IsVisible = true;
+        btnAssignShift.Content = "Lưu thay đổi";
+        btnCancelAssignment.IsVisible = true;
         dpAssignDate.SelectedDate = new DateTimeOffset(item.RawWorkDate);
 
         if (cbAssignShift.ItemsSource is IEnumerable<ShiftSelectOption> shiftOptions)
@@ -714,6 +692,23 @@ public partial class AdminWindow : Window
         {
             cbAssignEmployee.SelectedItem = empOptions.FirstOrDefault(emp => emp.Id == item.DbEmployeeId);
         }
+    }
+
+    private void OnAddAssignmentModeClick(object? sender, RoutedEventArgs e)
+    {
+        _selectedAssignmentDbId = null;
+        dgShiftAssignments.SelectedItem = null;
+        dpAssignDate.SelectedDate = new DateTimeOffset(DateTime.Today);
+        panelAssignmentEditor.IsVisible = true;
+        btnAssignShift.Content = "Phân công";
+        btnCancelAssignment.IsVisible = false;
+    }
+
+    private void OnCloseAssignmentEditorClick(object? sender, RoutedEventArgs e)
+    {
+        panelAssignmentEditor.IsVisible = false;
+        _selectedAssignmentDbId = null;
+        dgShiftAssignments.SelectedItem = null;
     }
 
     private void OnAssignShiftClick(object? sender, RoutedEventArgs e)
@@ -734,50 +729,16 @@ public partial class AdminWindow : Window
             return;
         }
 
-        OperationResult result = _adminService.CreateShiftAssignment(dateOffset.Date, shiftOpt.Id, empOpt.Id);
+        OperationResult result = _selectedAssignmentDbId is int assignmentId
+            ? _adminService.UpdateShiftAssignment(assignmentId, dateOffset.Date, shiftOpt.Id, empOpt.Id)
+            : _adminService.CreateShiftAssignment(dateOffset.Date, shiftOpt.Id, empOpt.Id);
         if (!result.Success)
         {
             SetStatusMessage(result.Message, isError: true);
             return;
         }
 
-        EnsureShiftFilterIncludesDate(dateOffset.Date);
-        LoadShiftAssignments();
-        LoadAttendances();
-        LoadDashboard();
-        SetStatusMessage(result.Message);
-    }
-
-    private void OnEditAssignmentClick(object? sender, RoutedEventArgs e)
-    {
-        if (_selectedAssignmentDbId is null)
-        {
-            SetStatusMessage("Vui lòng chọn một phân công trong bảng để sửa.", isError: true);
-            return;
-        }
-        if (dpAssignDate.SelectedDate is not DateTimeOffset dateOffset)
-        {
-            SetStatusMessage("Vui lòng chọn ngày làm việc.", isError: true);
-            return;
-        }
-        if (cbAssignShift.SelectedItem is not ShiftSelectOption shiftOpt)
-        {
-            SetStatusMessage("Vui lòng chọn ca làm.", isError: true);
-            return;
-        }
-        if (cbAssignEmployee.SelectedItem is not EmployeeSelectOption empOpt)
-        {
-            SetStatusMessage("Vui lòng chọn nhân viên.", isError: true);
-            return;
-        }
-
-        OperationResult result = _adminService.UpdateShiftAssignment(_selectedAssignmentDbId.Value, dateOffset.Date, shiftOpt.Id, empOpt.Id);
-        if (!result.Success)
-        {
-            SetStatusMessage(result.Message, isError: true);
-            return;
-        }
-
+        OnCloseAssignmentEditorClick(sender, e);
         EnsureShiftFilterIncludesDate(dateOffset.Date);
         LoadShiftAssignments();
         LoadAttendances();
@@ -800,7 +761,7 @@ public partial class AdminWindow : Window
             return;
         }
 
-        _selectedAssignmentDbId = null;
+        OnCloseAssignmentEditorClick(sender, e);
         LoadShiftAssignments();
         LoadAttendances();
         LoadDashboard();
@@ -857,9 +818,6 @@ public partial class AdminWindow : Window
 
         AdminAttendanceSummary summary = _adminService.GetAttendances(fromDate, toDate, empFilter, statusFilter);
         dgAttendances.ItemsSource = summary.Items;
-        txtAttendanceSummary.Text = summary.Items.Count == 0
-            ? "Chưa có dữ liệu chấm công trong khoảng thời gian đã chọn."
-            : $"Tổng {summary.Items.Count} bản ghi · {summary.LateCount} đi muộn · {summary.AbsentCount} vắng mặt · {summary.AdjustedCount} đã điều chỉnh";
     }
 
     private void OnSearchAttendanceClick(object? sender, RoutedEventArgs e)
@@ -1117,10 +1075,8 @@ public partial class AdminWindow : Window
         txtAdminName.Text = profile.FullName;
         txtAdminInitials.Text = profile.Initials;
 
-        // Facebook-style Profile Header & Intro
         txtProfileAvatarInitials.Text = profile.Initials;
         txtProfileHeaderName.Text = profile.FullName;
-        txtProfileHeaderMeta.Text = $"@{profile.Username} · Mã TK: {profile.AccountCode} · {profile.RoleDisplayName}";
         txtProfileCoverRoleBadge.Text = profile.RoleDisplayName;
 
         AdminDashboardSummary dash = _adminService.GetDashboardSummary(DateTime.Today);
@@ -1139,7 +1095,6 @@ public partial class AdminWindow : Window
         txtIntroEmail.Text = UiHelper.DisplayOrUnset(profile.Email);
         txtIntroAddress.Text = UiHelper.DisplayOrUnset(profile.Address);
 
-        // Editable Form
         txtAccountId.Text = profile.AccountCode;
         txtAccountRole.Text = profile.RoleDisplayName;
         txtAccountUsername.Text = profile.Username;

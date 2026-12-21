@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="PartTimeManager.App"
              RequestedThemeVariant="Light">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+
 
     <Application.Styles>
         <FluentTheme />
@@ -96,7 +96,7 @@
             <Setter Property="Background" Value="#F1F5F9"/>
         </Style>
 
-        <!-- Clickable Sidebar Account Card -->
+
         <Style Selector="Button.SidebarProfileButton">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -110,7 +110,7 @@
             <Setter Property="Background" Value="#1B3A5A"/>
         </Style>
 
-        <!-- Facebook-style Profile Page -->
+
         <Style Selector="Border.ProfileCard">
             <Setter Property="Background" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="#E2E8F0"/>

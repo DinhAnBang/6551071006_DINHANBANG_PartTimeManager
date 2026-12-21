@@ -988,7 +988,7 @@ public sealed class AdminService
             }
         }
 
-        return $"PC{(maxNum + 1):D3}";
+        return $"PC{maxNum + 1:D6}";
     }
 
     #endregion
@@ -1350,7 +1350,6 @@ public sealed class AdminService
             }
         }
 
-        // Clean stale unpaid rows if employee no longer has completed shifts in that month
         using (SqliteCommand cleanCmd = connection.CreateCommand())
         {
             cleanCmd.Transaction = transaction;

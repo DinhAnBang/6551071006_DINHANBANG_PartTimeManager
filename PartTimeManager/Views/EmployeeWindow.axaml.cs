@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -97,14 +98,14 @@ public partial class EmployeeWindow : Window
             ? UiHelper.SidebarActiveBorderBrush
             : UiHelper.SidebarDefaultBorderBrush;
 
-        (txtPageTitle.Text, txtPageSubtitle.Text) = pageIndex switch
+        txtPageTitle.Text = pageIndex switch
         {
-            0 => ("Chấm công hôm nay", "Chọn ca làm được phân công để chấm công vào / ra nhanh chóng"),
-            1 => ("Lịch làm việc cá nhân", "Theo dõi các ca làm đã được phân công theo ngày hoặc theo tuần"),
-            2 => ("Lịch sử chấm công", "Xem lại chi tiết giờ vào/ra và thống kê chuyên cần cá nhân"),
-            3 => ("Tiền công cá nhân", "Kiểm tra tổng số giờ làm, đơn giá và trạng thái thanh toán theo tháng"),
-            4 => ("Trang cá nhân", "Xem hồ sơ đầy đủ, cập nhật thông tin liên hệ và bảo mật tài khoản"),
-            _ => ("PartTimeManager", string.Empty)
+            0 => "Chấm công hôm nay",
+            1 => "Lịch làm việc cá nhân",
+            2 => "Lịch sử chấm công",
+            3 => "Tiền công cá nhân",
+            4 => "Trang cá nhân",
+            _ => "PartTimeManager"
         };
     }
 
@@ -112,6 +113,14 @@ public partial class EmployeeWindow : Window
     {
         RefreshTabData(_currentPageIndex);
         SetStatusMessage($"Đã làm mới: {txtPageTitle.Text}.");
+    }
+
+    private void OnWindowDragPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            BeginMoveDrag(e);
+        }
     }
 
     private void OnShowPasswordChanged(object? sender, RoutedEventArgs e)
@@ -224,15 +233,11 @@ public partial class EmployeeWindow : Window
             return;
         }
 
-        // Sidebar
         txtEmployeeFullNameHeader.Text = _profile.FullName;
-        txtEmployeeCodeHeader.Text = _profile.EmployeeCode;
         txtEmployeeInitials.Text = _profile.Initials;
 
-        // Facebook-style Profile Header & Intro
         txtProfileAvatarInitials.Text = _profile.Initials;
         txtProfileHeaderName.Text = _profile.FullName;
-        txtProfileHeaderMeta.Text = $"@{_profile.Username} · Mã NV: {_profile.EmployeeCode} · {_profile.PositionDisplay}";
         txtProfileCoverStatusBadge.Text = _profile.WorkStatus;
 
         DateTime today = DateTime.Today;
@@ -245,7 +250,7 @@ public partial class EmployeeWindow : Window
         txtProfileStatHours.Text = FormatHelper.FormatHours(monthAttendance.TotalWorkedHours);
         txtProfileStatHourlyRate.Text = _profile.HourlyRatePerHourDisplay;
 
-        txtIntroPosition.Text = $"{_profile.PositionDisplay} · PartTimeManager";
+        txtIntroPosition.Text = _profile.PositionDisplay;
         txtIntroEmployeeCode.Text = _profile.EmployeeCode;
         txtIntroUsername.Text = $"@{_profile.Username}";
         txtIntroStartDate.Text = _profile.StartDateDisplay;
@@ -258,18 +263,15 @@ public partial class EmployeeWindow : Window
         txtIntroEmail.Text = UiHelper.DisplayOrUnset(_profile.Email);
         txtIntroAddress.Text = UiHelper.DisplayOrUnset(_profile.Address);
 
-        // Tab 01: Chấm công hôm nay
         txtTodayDate.Text = today.ToString("dd/MM/yyyy");
         txtTodayEmployeeId.Text = _profile.EmployeeCode;
         txtTodayEmployeeName.Text = _profile.FullName;
         txtTodayPosition.Text = _profile.PositionDisplay;
 
-        // Tab 04: Tiền công cá nhân header
         txtPayrollEmployeeId.Text = _profile.EmployeeCode;
         txtPayrollEmployeeName.Text = _profile.FullName;
         txtPayrollHourlyRate.Text = _profile.HourlyRatePerHourDisplay;
 
-        // Tab 05: Hồ sơ công việc (chỉ đọc)
         txtEmployeeId.Text = _profile.EmployeeCode;
         txtUsername.Text = _profile.Username;
         txtRole.Text = _profile.RoleDisplayName;
@@ -278,7 +280,6 @@ public partial class EmployeeWindow : Window
         txtHourlyRate.Text = _profile.HourlyRateDisplay;
         txtWorkStatus.Text = _profile.WorkStatus;
 
-        // Tab 05: Thông tin cá nhân có thể cập nhật
         txtFullName.Text = _profile.FullName;
         dpBirthDate.SelectedDate = _profile.DateOfBirth.HasValue
             ? new DateTimeOffset(_profile.DateOfBirth.Value)
@@ -304,7 +305,6 @@ public partial class EmployeeWindow : Window
     private void ClearEmptyState()
     {
         txtEmployeeFullNameHeader.Text = string.Empty;
-        txtEmployeeCodeHeader.Text = string.Empty;
         txtEmployeeInitials.Text = "NV";
         txtTodayDate.Text = DateTime.Today.ToString("dd/MM/yyyy");
         txtTodayEmployeeId.Text = string.Empty;

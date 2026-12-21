@@ -3,9 +3,9 @@
         x:Class="PartTimeManager.Views.EmployeeWindow"
         Title="PartTimeManager - Nhân viên"
         Width="1260"
-        Height="760"
+        Height="700"
         MinWidth="1000"
-        MinHeight="660"
+        MinHeight="600"
         CanResize="True"
         WindowStartupLocation="CenterScreen"
         RequestedThemeVariant="Light"
@@ -14,16 +14,11 @@
         FontSize="13">
 
     <Window.Styles>
-        <!-- Typography -->
+
         <Style Selector="TextBlock.PageTitle">
             <Setter Property="Foreground" Value="#0F172A"/>
             <Setter Property="FontSize" Value="17"/>
             <Setter Property="FontWeight" Value="Bold"/>
-        </Style>
-
-        <Style Selector="TextBlock.PageSubtitle">
-            <Setter Property="Foreground" Value="#64748B"/>
-            <Setter Property="FontSize" Value="12"/>
         </Style>
 
         <Style Selector="TextBlock.SectionTitle">
@@ -72,7 +67,7 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- Containers & Cards -->
+
         <Style Selector="Border.PanelBox">
             <Setter Property="Background" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="#E2E8F0"/>
@@ -113,7 +108,7 @@
             <Setter Property="ClipToBounds" Value="True"/>
         </Style>
 
-        <!-- Form Controls -->
+
         <Style Selector="TextBox.FormInput">
             <Setter Property="Height" Value="34"/>
             <Setter Property="MinHeight" Value="34"/>
@@ -160,7 +155,7 @@
             <Setter Property="CornerRadius" Value="5"/>
         </Style>
 
-        <!-- Buttons -->
+
         <Style Selector="Button.PrimaryButton">
             <Setter Property="Height" Value="34"/>
             <Setter Property="Padding" Value="14,0"/>
@@ -268,7 +263,7 @@
             <Setter Property="Foreground" Value="#64748B"/>
         </Style>
 
-        <!-- Sidebar Nav Items -->
+
         <Style Selector="RadioButton.NavItem">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#CBD5E1"/>
@@ -322,7 +317,7 @@
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
-        <!-- TabControl content host without top strip -->
+
         <Style Selector="TabControl.SidebarContent">
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Template">
@@ -344,12 +339,12 @@
 
     <Grid ColumnDefinitions="222,*">
 
-        <!-- SIDEBAR ĐIỀU HƯỚNG BÊN TRÁI -->
+
         <Border Grid.Column="0"
                 Background="#16324F">
             <Grid RowDefinitions="Auto,*,Auto">
 
-                <!-- Thương hiệu -->
+
                 <Border Grid.Row="0"
                         Padding="16,18,16,14"
                         BorderBrush="#22466B"
@@ -371,14 +366,11 @@
                                        Foreground="#FFFFFF"
                                        FontSize="14.5"
                                        FontWeight="Bold"/>
-                            <TextBlock Text="Cổng Nhân viên"
-                                       Foreground="#94B3D3"
-                                       FontSize="11.5"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
-                <!-- Menu nhân viên -->
+
                 <ScrollViewer Grid.Row="1"
                               VerticalScrollBarVisibility="Auto"
                               Padding="10,10">
@@ -440,7 +432,7 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- Thẻ nhân viên & Đăng xuất -->
+
                 <Border x:Name="borderSidebarAccount"
                         Grid.Row="2"
                         Margin="10,0,10,12"
@@ -477,16 +469,6 @@
                                                FontWeight="SemiBold"
                                                FontSize="12.5"
                                                TextTrimming="CharacterEllipsis"/>
-                                    <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <TextBlock Text="Mã NV:"
-                                                   Foreground="#94B3D3"
-                                                   FontSize="11"/>
-                                        <TextBlock x:Name="txtEmployeeCodeHeader"
-                                                   Text=""
-                                                   Foreground="#CBD5E1"
-                                                   FontSize="11"
-                                                   FontWeight="Medium"/>
-                                    </StackPanel>
                                 </StackPanel>
 
                                 <PathIcon Grid.Column="2"
@@ -513,24 +495,21 @@
             </Grid>
         </Border>
 
-        <!-- VÙNG NỘI DUNG BÊN PHẢI -->
+
         <Grid Grid.Column="1"
               RowDefinitions="Auto,*,Auto">
 
-            <!-- Header ngữ cảnh trang hiện tại -->
+
             <Border Grid.Row="0"
                     Background="#FFFFFF"
                     BorderBrush="#E2E8F0"
                     BorderThickness="0,0,0,1"
                     Padding="20,12">
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto">
-                    <StackPanel Grid.Column="0" Spacing="2">
+                    <StackPanel Grid.Column="0" Spacing="2" Background="Transparent" Cursor="SizeAll" PointerPressed="OnWindowDragPointerPressed">
                         <TextBlock x:Name="txtPageTitle"
                                    Text="Chấm công hôm nay"
                                    Classes="PageTitle"/>
-                        <TextBlock x:Name="txtPageSubtitle"
-                                   Text="Chọn ca làm được phân công để chấm công vào / ra nhanh chóng"
-                                   Classes="PageSubtitle"/>
                     </StackPanel>
 
                     <Button Grid.Column="1"
@@ -585,23 +564,23 @@
                 </Grid>
             </Border>
 
-            <!-- Nội dung 5 Tab -->
+
             <TabControl x:Name="tabMain"
                         Grid.Row="1"
                         Classes="SidebarContent"
                         SelectedIndex="0"
                         Margin="18,14">
 
-                <!-- TAB 01: CHẤM CÔNG HÔM NAY -->
+
                 <TabItem x:Name="tabCheckInOut" Header="Chấm công">
                     <Grid ColumnDefinitions="*,345">
 
-                        <!-- Cột trái: Thông tin nhân viên + Đồng hồ + Danh sách ca hôm nay -->
+
                         <Grid Grid.Column="0"
                               RowDefinitions="Auto,Auto,*"
                               Margin="0,0,12,0">
 
-                            <!-- Banner thông tin nhân viên & Đồng hồ trực tiếp -->
+
                             <Border Grid.Row="0"
                                     Classes="PanelBox"
                                     Padding="16,12"
@@ -654,7 +633,7 @@
                                 </Grid>
                             </Border>
 
-                            <!-- Thông báo khi không có ca -->
+
                             <Border x:Name="pnlNoShiftsNotice"
                                     Grid.Row="1"
                                     Background="#FFFBEB"
@@ -670,15 +649,11 @@
                                            FontWeight="SemiBold"/>
                             </Border>
 
-                            <!-- Bảng danh sách ca làm hôm nay -->
+
                             <Border Grid.Row="2" Classes="PanelBox">
                                 <Grid RowDefinitions="Auto,*">
                                     <StackPanel Grid.Row="0" Margin="0,0,0,10">
                                         <TextBlock Text="Danh sách ca làm hôm nay" Classes="SectionTitle"/>
-                                        <TextBlock Text="Nhấp chọn một ca bên dưới để xem chi tiết và thực hiện chấm công"
-                                                   Foreground="#64748B"
-                                                   FontSize="12"
-                                                   TextWrapping="Wrap"/>
                                     </StackPanel>
 
                                     <Border Grid.Row="1" Classes="DataGridHost">
@@ -700,15 +675,12 @@
                             </Border>
                         </Grid>
 
-                        <!-- Cột phải: Thẻ chi tiết ca đang chọn & Nút chấm công lớn -->
+
                         <Border Grid.Column="1" Classes="DrawerBox">
                             <Grid RowDefinitions="Auto,*,Auto">
 
                                 <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,12">
                                     <TextBlock Text="Chấm công ca đang chọn" Classes="SectionTitle"/>
-                                    <TextBlock Text="Kiểm tra giờ vào/ra trước khi xác nhận"
-                                               Foreground="#64748B"
-                                               FontSize="12"/>
                                 </StackPanel>
 
                                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
@@ -783,7 +755,7 @@
                                     </StackPanel>
                                 </ScrollViewer>
 
-                                <!-- Hai nút chấm công rõ ràng -->
+
                                 <Border Grid.Row="2"
                                         BorderBrush="#E2E8F0"
                                         BorderThickness="0,1,0,0"
@@ -821,11 +793,11 @@
                     </Grid>
                 </TabItem>
 
-                <!-- TAB 02: LỊCH LÀM VIỆC -->
+
                 <TabItem x:Name="tabSchedule" Header="Lịch làm việc">
                     <Grid RowDefinitions="Auto,Auto,*">
 
-                        <!-- Bộ lọc & nút chọn nhanh -->
+
                         <Border Grid.Row="0"
                                 Classes="ToolbarBox"
                                 Margin="0,0,0,10">
@@ -874,7 +846,7 @@
                             </Grid>
                         </Border>
 
-                        <!-- 2 KPI Cards tóm tắt lịch -->
+
                         <Grid Grid.Row="1"
                               ColumnDefinitions="*,*"
                               Margin="0,0,0,10">
@@ -893,7 +865,7 @@
                             </Border>
                         </Grid>
 
-                        <!-- Bảng lịch làm việc -->
+
                         <Border Grid.Row="2" Classes="DataGridHost">
                             <DataGrid x:Name="dgMySchedule"
                                       AutoGenerateColumns="False">
@@ -911,11 +883,11 @@
                     </Grid>
                 </TabItem>
 
-                <!-- TAB 03: LỊCH SỬ CHẤM CÔNG -->
+
                 <TabItem x:Name="tabAttendanceHistory" Header="Lịch sử chấm công">
                     <Grid RowDefinitions="Auto,Auto,*">
 
-                        <!-- Bộ lọc lịch sử chấm công -->
+
                         <Border Grid.Row="0"
                                 Classes="ToolbarBox"
                                 Margin="0,0,0,10">
@@ -966,7 +938,7 @@
                             </Grid>
                         </Border>
 
-                        <!-- 5 KPI Cards chuyên cần -->
+
                         <Grid Grid.Row="1"
                               ColumnDefinitions="*,*,*,*,*"
                               Margin="0,0,0,10">
@@ -1007,7 +979,7 @@
                             </Border>
                         </Grid>
 
-                        <!-- Bảng lịch sử chấm công -->
+
                         <Border Grid.Row="2" Classes="DataGridHost">
                             <DataGrid x:Name="dgMyAttendance"
                                       AutoGenerateColumns="False">
@@ -1026,11 +998,11 @@
                     </Grid>
                 </TabItem>
 
-                <!-- TAB 04: TIỀN CÔNG CÁ NHÂN -->
+
                 <TabItem x:Name="tabPayroll" Header="Tiền công">
                     <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-                        <!-- Bộ lọc tháng/năm + thông tin nhân viên áp dụng -->
+
                         <Border Grid.Row="0"
                                 Classes="ToolbarBox"
                                 Margin="0,0,0,10">
@@ -1100,7 +1072,7 @@
                             </Grid>
                         </Border>
 
-                        <!-- 4 KPI Cards tiền công -->
+
                         <Grid Grid.Row="1"
                               ColumnDefinitions="*,*,*,*"
                               Margin="0,0,0,10">
@@ -1134,7 +1106,7 @@
                             </Border>
                         </Grid>
 
-                        <!-- DataGrid chi tiết từng ca -->
+
                         <Border Grid.Row="2"
                                 Classes="DataGridHost"
                                 Margin="0,0,0,10">
@@ -1152,17 +1124,11 @@
                             </DataGrid>
                         </Border>
 
-                        <!-- Footer tổng tiền công -->
+
                         <Border Grid.Row="3"
                                 Classes="ToolbarBox"
                                 Background="#F8FAFC">
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Grid.Column="0"
-                                           Text="Bảng tiền công chỉ hiển thị dữ liệu của nhân viên đang đăng nhập."
-                                           Classes="SummaryLabel"
-                                           TextWrapping="Wrap"
-                                           Margin="0,0,12,0"/>
-
                                 <StackPanel Grid.Column="1"
                                             Orientation="Horizontal"
                                             Spacing="8"
@@ -1180,7 +1146,7 @@
                     </Grid>
                 </TabItem>
 
-                <!-- TAB 05: TRANG CÁ NHÂN KIỂU FACEBOOK -->
+
                 <TabItem x:Name="tabProfile" Header="Thông tin cá nhân">
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled">
@@ -1188,10 +1154,10 @@
                                     MaxWidth="1040"
                                     HorizontalAlignment="Stretch">
 
-                            <!-- Thẻ đầu trang: Ảnh bìa + Avatar chồng + Tên + Nút thao tác -->
+
                             <Border Classes="ProfileCard">
                                 <StackPanel>
-                                    <!-- Ảnh bìa -->
+
                                     <Border Classes="ProfileCover">
                                         <Grid>
                                             <Ellipse Width="220" Height="220"
@@ -1243,10 +1209,10 @@
                                         </Grid>
                                     </Border>
 
-                                    <!-- Avatar + Tên + Nút nhanh -->
+
                                     <Grid ColumnDefinitions="Auto,*,Auto"
                                           Margin="24,0,24,14">
-                                        <!-- Avatar chồng lên cover -->
+
                                         <Grid Grid.Column="0"
                                               Margin="0,-52,0,0"
                                               VerticalAlignment="Top">
@@ -1278,7 +1244,7 @@
                                                     Margin="0,0,4,4"/>
                                         </Grid>
 
-                                        <!-- Họ tên & Meta -->
+
                                         <StackPanel Grid.Column="1"
                                                     Margin="18,12,16,0"
                                                     VerticalAlignment="Center"
@@ -1289,14 +1255,9 @@
                                                        FontWeight="Bold"
                                                        Foreground="#0F172A"
                                                        TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock x:Name="txtProfileHeaderMeta"
-                                                       Text="@employee · Mã NV: NV001 · Chưa phân công"
-                                                       FontSize="13"
-                                                       Foreground="#64748B"
-                                                       TextWrapping="Wrap"/>
                                         </StackPanel>
 
-                                        <!-- Nút thao tác nhanh kiểu FB -->
+
                                         <StackPanel Grid.Column="2"
                                                     Orientation="Horizontal"
                                                     Spacing="8"
@@ -1313,7 +1274,7 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <!-- Thanh thống kê nhanh dưới header -->
+
                                     <Border BorderBrush="#E2E8F0"
                                             BorderThickness="0,1,0,0"
                                             Background="#F8FAFC"
@@ -1337,21 +1298,17 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Thân trang 2 cột kiểu Facebook (Giới thiệu bên trái - Hồ sơ, Chỉnh sửa & Đổi mật khẩu bên phải) -->
+
                             <Grid ColumnDefinitions="320,*"
                                   VerticalAlignment="Top">
 
-                                <!-- Cột trái: Card Giới thiệu chi tiết -->
+
                                 <StackPanel Grid.Column="0"
                                             Spacing="14"
                                             Margin="0,0,14,0">
                                     <Border Classes="ProfileCard" Padding="16">
                                         <StackPanel Spacing="12">
                                             <TextBlock Text="Giới thiệu" Classes="SectionTitle"/>
-                                            <TextBlock Text="Thông tin đầy đủ về hồ sơ công việc và liên hệ cá nhân"
-                                                       Foreground="#64748B"
-                                                       FontSize="12"
-                                                       TextWrapping="Wrap"/>
 
                                             <Border BorderBrush="#E2E8F0" BorderThickness="0,1,0,0"/>
 
@@ -1430,24 +1387,13 @@
                                     </Border>
                                 </StackPanel>
 
-                                <!-- Cột phải: Hồ sơ công việc + Chỉnh sửa thông tin + Đổi mật khẩu -->
+
                                 <StackPanel Grid.Column="1" Spacing="14">
 
-                                    <!-- Thẻ thông tin công việc (chỉ đọc) -->
+
                                     <Border Classes="ProfileCard" Padding="18">
                                         <StackPanel Spacing="10">
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <TextBlock Text="Hồ sơ công việc" Classes="SectionTitle"/>
-                                                <Border Background="#F1F5F9"
-                                                        CornerRadius="4"
-                                                        Padding="7,2"
-                                                        VerticalAlignment="Center">
-                                                    <TextBlock Text="Chỉ đọc"
-                                                               Foreground="#64748B"
-                                                               FontSize="11"
-                                                               FontWeight="Medium"/>
-                                                </Border>
-                                            </StackPanel>
+                                            <TextBlock Text="Hồ sơ công việc" Classes="SectionTitle"/>
 
                                             <Grid ColumnDefinitions="*,*,*"
                                                   RowDefinitions="Auto,Auto">
@@ -1504,7 +1450,7 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <!-- Thông tin cá nhân có thể cập nhật -->
+
                                     <Border Classes="ProfileCard" Padding="18">
                                         <StackPanel Spacing="10">
                                             <TextBlock Text="Chỉnh sửa thông tin cá nhân &amp; liên hệ" Classes="SectionTitle"/>
@@ -1568,7 +1514,7 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <!-- Khu vực đổi mật khẩu -->
+
                                     <Border Classes="ProfileCard" Padding="18">
                                         <StackPanel Spacing="10">
                                             <TextBlock Text="Bảo mật &amp; Đổi mật khẩu" Classes="SectionTitle"/>
@@ -1622,7 +1568,7 @@
                 </TabItem>
             </TabControl>
 
-            <!-- Thanh trạng thái đáy -->
+
             <Border Grid.Row="2"
                     Background="#FFFFFF"
                     BorderBrush="#E2E8F0"
@@ -1645,12 +1591,6 @@
                                    FontSize="12"/>
                     </StackPanel>
 
-                    <TextBlock Grid.Column="1"
-                               x:Name="txtStatusHint"
-                               Text="Đã kết nối SQLite"
-                               Foreground="#94A3B8"
-                               FontSize="11.5"
-                               VerticalAlignment="Center"/>
                 </Grid>
             </Border>
         </Grid>
