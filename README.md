@@ -1,7 +1,5 @@
 # PartTimeManager
 
-> Ứng dụng desktop hỗ trợ quản lý nhân viên làm việc bán thời gian, ca làm, chấm công và tiền công.
-
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4)
 ![Avalonia UI](https://img.shields.io/badge/UI-Avalonia-8B5CF6)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57)
@@ -76,16 +74,26 @@ PartTimeManager/bin/Release/net8.0/win-x64/publish/
 
 Các tài khoản mặc định được tạo khi ứng dụng khởi tạo dữ liệu:
 
-| Vai trò         | Tên đăng nhập | Mật khẩu      |
-| ---------------- | ----------------- | --------------- |
-| Quản trị viên | `admin`         | `admin123`    |
-| Nhân viên 1    | `employee`      | `employee123` |
+| Vai trò           | Tên đăng nhập | Mật khẩu      |
+| ------------------ | ----------------- | --------------- |
+| Quản trị viên   | `admin`         | `admin123`    |
+| Nhân viên demo 1 | `employee`      | `employee123` |
+| Nhân viên demo 2 | `demo02`        | `demo123`     |
+| Nhân viên demo 3 | `demo03`        | `demo123`     |
+| Nhân viên demo 4 | `demo04`        | `demo123`     |
+| Nhân viên demo 5 | `demo05`        | `demo123`     |
+
+> Các tài khoản trên chỉ dùng cho demo. Hãy đổi hoặc loại bỏ mật khẩu mặc định trước khi triển khai cho người dùng thực tế
 
 ## Ảnh giao diện
 
-Chưa đính kèm ảnh chụp màn hình trong repository. Sau khi chụp ứng dụng đang chạy, thêm ảnh vào `docs/images/main-window.png` rồi bỏ comment ở dòng dưới:
+### Giao diện quản trị viên
 
-<!-- ![Màn hình chính PartTimeManager](docs/images/main-window.png) -->
+![Giao diện quản trị viên](./PartTimeManager/docs/images/admin.png)
+
+### Giao diện nhân viên
+
+![Giao diện nhân viên](./PartTimeManager/docs/images/employee.png)
 
 ## Video demo
 
