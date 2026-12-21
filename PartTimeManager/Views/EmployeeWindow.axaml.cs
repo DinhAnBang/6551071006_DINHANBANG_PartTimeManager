@@ -123,14 +123,6 @@ public partial class EmployeeWindow : Window
         }
     }
 
-    private void OnShowPasswordChanged(object? sender, RoutedEventArgs e)
-    {
-        char mask = chkShowPassword.IsChecked == true ? '\0' : '*';
-        txtCurrentPassword.PasswordChar = mask;
-        txtNewPassword.PasswordChar = mask;
-        txtConfirmNewPassword.PasswordChar = mask;
-    }
-
     private void OnCloseWindowClick(object? sender, RoutedEventArgs e) => Close();
 
     private void OnLogoutClick(object? sender, RoutedEventArgs e)
@@ -238,31 +230,21 @@ public partial class EmployeeWindow : Window
 
         txtProfileAvatarInitials.Text = _profile.Initials;
         txtProfileHeaderName.Text = _profile.FullName;
-        txtProfileCoverStatusBadge.Text = _profile.WorkStatus;
+        txtProfileHeaderUsername.Text = $"@{_profile.Username}";
+        txtProfileHeaderRole.Text = _profile.RoleDisplayName;
+        txtProfileHeaderStatus.Text = _currentAccount?.IsActive == true ? "Đang hoạt động" : "Đã khóa";
+
+        txtReadFullName.Text = _profile.FullName;
+        txtReadEmployeeCode.Text = _profile.EmployeeCode;
+        txtReadBirthDate.Text = _profile.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật";
+        txtReadGender.Text = UiHelper.DisplayOrUnset(_profile.Gender);
+        txtReadPhone.Text = UiHelper.DisplayOrUnset(_profile.Phone);
+        txtReadEmail.Text = UiHelper.DisplayOrUnset(_profile.Email);
+        txtReadPosition.Text = _profile.PositionDisplay;
+        txtReadWorkStatus.Text = _profile.WorkStatus;
+        txtReadAddress.Text = UiHelper.DisplayOrUnset(_profile.Address);
 
         DateTime today = DateTime.Today;
-        EmployeeAttendanceSummary monthAttendance = _employeeService.GetAttendanceHistory(
-            _profile.EmployeeId,
-            new DateTime(today.Year, today.Month, 1),
-            today,
-            null);
-        txtProfileStatShifts.Text = $"{monthAttendance.CompletedShifts} ca";
-        txtProfileStatHours.Text = FormatHelper.FormatHours(monthAttendance.TotalWorkedHours);
-        txtProfileStatHourlyRate.Text = _profile.HourlyRatePerHourDisplay;
-
-        txtIntroPosition.Text = _profile.PositionDisplay;
-        txtIntroEmployeeCode.Text = _profile.EmployeeCode;
-        txtIntroUsername.Text = $"@{_profile.Username}";
-        txtIntroStartDate.Text = _profile.StartDateDisplay;
-        txtIntroWorkDetails.Text = $"{_profile.HourlyRateDisplay} · {_profile.WorkStatus}";
-        txtIntroGender.Text = UiHelper.DisplayOrUnset(_profile.Gender);
-        txtIntroBirthDate.Text = _profile.DateOfBirth.HasValue
-            ? _profile.DateOfBirth.Value.ToString("dd/MM/yyyy")
-            : "Chưa cập nhật";
-        txtIntroPhone.Text = UiHelper.DisplayOrUnset(_profile.Phone);
-        txtIntroEmail.Text = UiHelper.DisplayOrUnset(_profile.Email);
-        txtIntroAddress.Text = UiHelper.DisplayOrUnset(_profile.Address);
-
         txtTodayDate.Text = today.ToString("dd/MM/yyyy");
         txtTodayEmployeeId.Text = _profile.EmployeeCode;
         txtTodayEmployeeName.Text = _profile.FullName;
@@ -272,14 +254,6 @@ public partial class EmployeeWindow : Window
         txtPayrollEmployeeName.Text = _profile.FullName;
         txtPayrollHourlyRate.Text = _profile.HourlyRatePerHourDisplay;
 
-        txtEmployeeId.Text = _profile.EmployeeCode;
-        txtUsername.Text = _profile.Username;
-        txtRole.Text = _profile.RoleDisplayName;
-        txtPosition.Text = _profile.PositionDisplay;
-        txtStartDate.Text = _profile.StartDateDisplay;
-        txtHourlyRate.Text = _profile.HourlyRateDisplay;
-        txtWorkStatus.Text = _profile.WorkStatus;
-
         txtFullName.Text = _profile.FullName;
         dpBirthDate.SelectedDate = _profile.DateOfBirth.HasValue
             ? new DateTimeOffset(_profile.DateOfBirth.Value)
@@ -288,18 +262,27 @@ public partial class EmployeeWindow : Window
         txtPhone.Text = _profile.Phone ?? string.Empty;
         txtEmail.Text = _profile.Email ?? string.Empty;
         txtAddress.Text = _profile.Address ?? string.Empty;
+        SetProfileEditMode(false);
     }
 
-    private void OnJumpToEditProfileClick(object? sender, RoutedEventArgs e)
+    private void SetProfileEditMode(bool isEditing)
     {
-        txtFullName.BringIntoView();
+        panelProfileReadOnly.IsVisible = !isEditing;
+        panelProfileEdit.IsVisible = isEditing;
+        panelProfileEditActions.IsVisible = isEditing;
+        btnEditProfile.IsVisible = !isEditing;
+    }
+
+    private void OnEditProfileClick(object? sender, RoutedEventArgs e)
+    {
+        SetProfileEditMode(true);
         txtFullName.Focus();
     }
 
-    private void OnJumpToChangePasswordClick(object? sender, RoutedEventArgs e)
+    private void OnCancelProfileEditClick(object? sender, RoutedEventArgs e)
     {
-        txtCurrentPassword.BringIntoView();
-        txtCurrentPassword.Focus();
+        LoadProfileFromDatabase();
+        SetStatusMessage("Đã hủy chỉnh sửa thông tin.");
     }
 
     private void ClearEmptyState()
@@ -715,33 +698,22 @@ public partial class EmployeeWindow : Window
         SetStatusMessage(result.Message);
     }
 
-    private void OnChangePasswordClick(object? sender, RoutedEventArgs e)
+    private async void OnChangePasswordClick(object? sender, RoutedEventArgs e)
     {
         if (_currentAccount is null)
         {
             return;
         }
 
-        string currentPassword = txtCurrentPassword.Text ?? string.Empty;
-        string newPassword = txtNewPassword.Text ?? string.Empty;
-        string confirmPassword = txtConfirmNewPassword.Text ?? string.Empty;
+        int accountId = _currentAccount.Id;
+        var dialog = new PasswordChangeDialog((currentPassword, newPassword, confirmPassword) =>
+            _employeeService.ChangePassword(accountId, currentPassword, newPassword, confirmPassword));
+        await dialog.ShowDialog(this);
 
-        OperationResult result = _employeeService.ChangePassword(
-            _currentAccount.Id,
-            currentPassword,
-            newPassword,
-            confirmPassword);
-
-        if (!result.Success)
+        if (dialog.WasChanged)
         {
-            SetStatusMessage(result.Message, isError: true);
-            return;
+            SetStatusMessage("Đổi mật khẩu thành công.");
         }
-
-        txtCurrentPassword.Text = string.Empty;
-        txtNewPassword.Text = string.Empty;
-        txtConfirmNewPassword.Text = string.Empty;
-        SetStatusMessage(result.Message);
     }
 
     #endregion

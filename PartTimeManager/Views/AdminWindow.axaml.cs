@@ -128,14 +128,6 @@ public partial class AdminWindow : Window
 
     private void OnCloseWindowClick(object? sender, RoutedEventArgs e) => Close();
 
-    private void OnShowAccountPasswordChanged(object? sender, RoutedEventArgs e)
-    {
-        char mask = chkShowAccountPassword.IsChecked == true ? '\0' : '*';
-        txtCurrentPassword.PasswordChar = mask;
-        txtNewPassword.PasswordChar = mask;
-        txtConfirmNewPassword.PasswordChar = mask;
-    }
-
     private void OnLogoutClick(object? sender, RoutedEventArgs e)
     {
         App.SwitchMainWindow(this, new MainWindow());
@@ -1077,26 +1069,18 @@ public partial class AdminWindow : Window
 
         txtProfileAvatarInitials.Text = profile.Initials;
         txtProfileHeaderName.Text = profile.FullName;
-        txtProfileCoverRoleBadge.Text = profile.RoleDisplayName;
+        txtProfileHeaderUsername.Text = $"@{profile.Username}";
+        txtProfileHeaderRole.Text = profile.RoleDisplayName;
+        txtProfileHeaderStatus.Text = _currentAccount.IsActive ? "Đang hoạt động" : "Đã khóa";
 
-        AdminDashboardSummary dash = _adminService.GetDashboardSummary(DateTime.Today);
-        txtProfileStatRole.Text = profile.RoleDisplayName;
-        txtProfileStatEmployees.Text = $"{dash.ActiveEmployees} nhân viên";
-        txtProfileStatTodayShifts.Text = $"{dash.TodayShiftsCount} ca";
+        txtReadFullName.Text = profile.FullName;
+        txtReadBirthDate.Text = profile.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật";
+        txtReadGender.Text = UiHelper.DisplayOrUnset(profile.Gender);
+        txtReadPhone.Text = UiHelper.DisplayOrUnset(profile.Phone);
+        txtReadEmail.Text = UiHelper.DisplayOrUnset(profile.Email);
+        txtReadAddress.Text = UiHelper.DisplayOrUnset(profile.Address);
+        txtReadAccountCode.Text = profile.AccountCode;
 
-        txtIntroRole.Text = $"{profile.RoleDisplayName} tại PartTimeManager";
-        txtIntroAccountCode.Text = profile.AccountCode;
-        txtIntroUsername.Text = $"@{profile.Username}";
-        txtIntroGender.Text = UiHelper.DisplayOrUnset(profile.Gender);
-        txtIntroBirthDate.Text = profile.DateOfBirth.HasValue
-            ? profile.DateOfBirth.Value.ToString("dd/MM/yyyy")
-            : "Chưa cập nhật";
-        txtIntroPhone.Text = UiHelper.DisplayOrUnset(profile.Phone);
-        txtIntroEmail.Text = UiHelper.DisplayOrUnset(profile.Email);
-        txtIntroAddress.Text = UiHelper.DisplayOrUnset(profile.Address);
-
-        txtAccountId.Text = profile.AccountCode;
-        txtAccountRole.Text = profile.RoleDisplayName;
         txtAccountUsername.Text = profile.Username;
         txtAccountFullName.Text = profile.FullName;
         dpAccountBirthDate.SelectedDate = profile.DateOfBirth.HasValue
@@ -1106,18 +1090,27 @@ public partial class AdminWindow : Window
         txtAccountPhone.Text = profile.Phone ?? string.Empty;
         txtAccountEmail.Text = profile.Email ?? string.Empty;
         txtAccountAddress.Text = profile.Address ?? string.Empty;
+        SetProfileEditMode(false);
     }
 
-    private void OnJumpToEditProfileClick(object? sender, RoutedEventArgs e)
+    private void SetProfileEditMode(bool isEditing)
     {
-        txtAccountFullName.BringIntoView();
+        panelProfileReadOnly.IsVisible = !isEditing;
+        panelProfileEdit.IsVisible = isEditing;
+        panelProfileEditActions.IsVisible = isEditing;
+        btnEditProfile.IsVisible = !isEditing;
+    }
+
+    private void OnEditProfileClick(object? sender, RoutedEventArgs e)
+    {
+        SetProfileEditMode(true);
         txtAccountFullName.Focus();
     }
 
-    private void OnJumpToChangePasswordClick(object? sender, RoutedEventArgs e)
+    private void OnCancelProfileEditClick(object? sender, RoutedEventArgs e)
     {
-        txtCurrentPassword.BringIntoView();
-        txtCurrentPassword.Focus();
+        LoadAdminAccountProfile();
+        SetStatusMessage("Đã hủy chỉnh sửa thông tin.");
     }
 
     private void OnSaveAccountInfoClick(object? sender, RoutedEventArgs e)
@@ -1147,29 +1140,22 @@ public partial class AdminWindow : Window
         SetStatusMessage(result.Message);
     }
 
-    private void OnChangePasswordClick(object? sender, RoutedEventArgs e)
+    private async void OnChangePasswordClick(object? sender, RoutedEventArgs e)
     {
         if (_currentAccount is null)
         {
             return;
         }
 
-        OperationResult result = _adminService.ChangePassword(
-            _currentAccount.Id,
-            txtCurrentPassword.Text ?? string.Empty,
-            txtNewPassword.Text ?? string.Empty,
-            txtConfirmNewPassword.Text ?? string.Empty);
+        int accountId = _currentAccount.Id;
+        var dialog = new PasswordChangeDialog((currentPassword, newPassword, confirmPassword) =>
+            _adminService.ChangePassword(accountId, currentPassword, newPassword, confirmPassword));
+        await dialog.ShowDialog(this);
 
-        if (!result.Success)
+        if (dialog.WasChanged)
         {
-            SetStatusMessage(result.Message, isError: true);
-            return;
+            SetStatusMessage("Đổi mật khẩu thành công.");
         }
-
-        txtCurrentPassword.Text = string.Empty;
-        txtNewPassword.Text = string.Empty;
-        txtConfirmNewPassword.Text = string.Empty;
-        SetStatusMessage(result.Message);
     }
 
     #endregion
