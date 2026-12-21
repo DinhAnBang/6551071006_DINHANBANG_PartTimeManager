@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -16,6 +17,7 @@ public partial class AdminWindow : Window
     private UserAccount? _currentAccount;
 
     private bool _isSuppressingEvents = true;
+    private int _currentPageIndex;
     private int? _selectedEmployeeDbId;
     private int? _selectedShiftDbId;
     private int? _selectedAssignmentDbId;
@@ -62,6 +64,7 @@ public partial class AdminWindow : Window
 
     private void NavigateToPage(int pageIndex)
     {
+        _currentPageIndex = pageIndex;
         tabMain.SelectedIndex = pageIndex;
 
         navDashboard.IsChecked = pageIndex == 0;
@@ -86,10 +89,36 @@ public partial class AdminWindow : Window
         };
     }
 
+    private void OnRefreshCurrentPageClick(object? sender, RoutedEventArgs e)
+    {
+        int? selectedEmployeeId = _currentPageIndex == 1 ? _selectedEmployeeDbId : null;
+        RefreshTabData(_currentPageIndex);
+
+        if (selectedEmployeeId.HasValue)
+        {
+            AdminEmployeeItem? selected = (dgEmployees.ItemsSource as List<AdminEmployeeItem>)?
+                .FirstOrDefault(employee => employee.DbEmployeeId == selectedEmployeeId.Value);
+            if (selected is null)
+            {
+                _selectedEmployeeDbId = null;
+                panelEmployeeForm.IsVisible = false;
+            }
+            else
+            {
+                dgEmployees.SelectedItem = null;
+                dgEmployees.SelectedItem = selected;
+            }
+        }
+
+        SetStatusMessage($"Đã làm mới: {txtPageTitle.Text}.");
+    }
+
     private void OnShowEmployeePasswordChanged(object? sender, RoutedEventArgs e)
     {
         txtEmployeePassword.PasswordChar = chkShowEmployeePassword.IsChecked == true ? '\0' : '*';
     }
+
+    private void OnCloseWindowClick(object? sender, RoutedEventArgs e) => Close();
 
     private void OnShowAccountPasswordChanged(object? sender, RoutedEventArgs e)
     {
@@ -327,7 +356,7 @@ public partial class AdminWindow : Window
         dgEmployees.ItemsSource = employees;
         txtEmployeeCountSummary.Text = employees.Count == 0
             ? "Không có nhân viên nào phù hợp."
-            : $"Hiển thị {employees.Count} nhân viên · Nhấp vào dòng để chỉnh sửa.";
+            : $"Hiển thị {employees.Count} nhân viên · Nhấp vào dòng để mở hồ sơ và cập nhật trực tiếp.";
     }
 
     private void OnSearchEmployeeClick(object? sender, RoutedEventArgs e)
@@ -355,23 +384,6 @@ public partial class AdminWindow : Window
         LoadEmployees();
     }
 
-    private void OnRefreshEmployeeClick(object? sender, RoutedEventArgs e)
-    {
-        _isSuppressingEvents = true;
-        try
-        {
-            txtEmployeeSearch.Text = string.Empty;
-            cbEmployeeStatusFilter.SelectedIndex = 0;
-        }
-        finally
-        {
-            _isSuppressingEvents = false;
-        }
-
-        LoadEmployees();
-        SetStatusMessage("Đã làm mới danh sách nhân viên");
-    }
-
     private void OnToggleEmployeePanelClick(object? sender, RoutedEventArgs e)
     {
         panelEmployeeForm.IsVisible = !panelEmployeeForm.IsVisible;
@@ -392,6 +404,7 @@ public partial class AdminWindow : Window
         _selectedEmployeeDbId = null;
         dgEmployees.SelectedItem = null;
         panelEmployeeForm.IsVisible = true;
+        btnSaveEmployee.Content = "Thêm nhân viên";
         txtEmployeeFormMode.Text = "Thêm mới";
         txtEmployeeId.Text = _adminService.SuggestNextEmployeeCode();
         txtEmployeeName.Text = string.Empty;
@@ -406,7 +419,9 @@ public partial class AdminWindow : Window
         cbEmployeeStatus.SelectedIndex = 0;
         txtEmployeeUsername.Text = string.Empty;
         txtEmployeePassword.Text = string.Empty;
-        txtEmployeePassword.PlaceholderText = "Nhập mật khẩu ban đầu";
+        lblEmployeePassword.Text = "Mật khẩu khởi tạo *";
+        txtEmployeePassword.PlaceholderText = "Tối thiểu 6 ký tự";
+        chkShowEmployeePassword.IsChecked = false;
         txtEmployeeName.Focus();
         SetStatusMessage("Đang nhập thông tin nhân viên mới");
     }
@@ -420,7 +435,8 @@ public partial class AdminWindow : Window
 
         _selectedEmployeeDbId = emp.DbEmployeeId;
         panelEmployeeForm.IsVisible = true;
-        txtEmployeeFormMode.Text = "Chỉnh sửa";
+        btnSaveEmployee.Content = "Lưu thay đổi";
+        txtEmployeeFormMode.Text = "Chỉnh sửa trực tiếp";
         txtEmployeeId.Text = emp.EmployeeId;
         txtEmployeeName.Text = emp.FullName;
         cbEmployeeGender.SelectedIndex = UiHelper.GetGenderIndex(emp.Gender);
@@ -433,32 +449,25 @@ public partial class AdminWindow : Window
         dpEmployeeStartDate.SelectedDate = emp.RawStartDate.HasValue ? new DateTimeOffset(emp.RawStartDate.Value) : null;
         txtEmployeeUsername.Text = emp.Username;
         txtEmployeePassword.Text = string.Empty;
-        txtEmployeePassword.PlaceholderText = "Để trống nếu không đổi mật khẩu";
+        lblEmployeePassword.Text = "Mật khẩu mới (không bắt buộc)";
+        txtEmployeePassword.PlaceholderText = "Để trống nếu giữ mật khẩu hiện tại";
+        chkShowEmployeePassword.IsChecked = false;
         cbEmployeeStatus.SelectedIndex = emp.Status switch
         {
             "Đang làm việc" => 0,
             "Tạm nghỉ" => 1,
             _ => 2
         };
+
+        SetStatusMessage($"Đang chỉnh sửa hồ sơ {emp.EmployeeId}.");
     }
 
-    private void OnEditEmployeeClick(object? sender, RoutedEventArgs e)
+    private async void OnSaveEmployeeClick(object? sender, RoutedEventArgs e)
     {
-        if (_selectedEmployeeDbId is null)
-        {
-            SetStatusMessage("Vui lòng chọn một nhân viên trong bảng để sửa.", isError: true);
-            return;
-        }
-
-        SaveEmployeeFromForm(_selectedEmployeeDbId);
+        await SaveEmployeeFromFormAsync(_selectedEmployeeDbId);
     }
 
-    private void OnSaveEmployeeClick(object? sender, RoutedEventArgs e)
-    {
-        SaveEmployeeFromForm(_selectedEmployeeDbId);
-    }
-
-    private void SaveEmployeeFromForm(int? dbEmployeeId)
+    private async Task SaveEmployeeFromFormAsync(int? dbEmployeeId)
     {
         var request = new SaveEmployeeRequest(
             DbEmployeeId: dbEmployeeId,
@@ -480,6 +489,7 @@ public partial class AdminWindow : Window
         if (!result.Success)
         {
             SetStatusMessage(result.Message, isError: true);
+            await ShowEmployeeNoticeAsync("Chưa thể lưu thông tin", result.Message);
             return;
         }
 
@@ -496,6 +506,44 @@ public partial class AdminWindow : Window
         }
 
         SetStatusMessage(result.Message);
+        await ShowEmployeeNoticeAsync("Lưu thành công", result.Message);
+    }
+
+    private async Task ShowEmployeeNoticeAsync(string title, string message)
+    {
+        var dialog = new Window
+        {
+            Title = title,
+            Width = 420,
+            Height = 190,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+
+        var messageText = new TextBlock
+        {
+            Text = message,
+            TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+            FontSize = 14
+        };
+        var closeButton = new Button
+        {
+            Content = "Đóng",
+            MinWidth = 90,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right
+        };
+        closeButton.Click += (_, _) => dialog.Close();
+
+        var content = new StackPanel
+        {
+            Spacing = 20,
+            Margin = new Avalonia.Thickness(22)
+        };
+        content.Children.Add(messageText);
+        content.Children.Add(closeButton);
+        dialog.Content = content;
+
+        await dialog.ShowDialog(this);
     }
 
     private void OnDeleteEmployeeClick(object? sender, RoutedEventArgs e)
@@ -542,7 +590,7 @@ public partial class AdminWindow : Window
         txtShiftName.Text = string.Empty;
         tpShiftStartTime.SelectedTime = null;
         tpShiftEndTime.SelectedTime = null;
-        SetStatusMessage("Đã làm mới form ca làm");
+        SetStatusMessage("Đã bỏ chọn ca làm");
     }
 
     private void OnShiftSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -766,26 +814,6 @@ public partial class AdminWindow : Window
         SetStatusMessage($"Tìm thấy {count} lượt phân công");
     }
 
-    private void OnResetShiftFilterClick(object? sender, RoutedEventArgs e)
-    {
-        DateTime today = DateTime.Today;
-        _isSuppressingEvents = true;
-        try
-        {
-            dpShiftFilterFrom.SelectedDate = new DateTimeOffset(today);
-            dpShiftFilterTo.SelectedDate = new DateTimeOffset(today.AddDays(6));
-            cbShiftFilterEmployee.SelectedIndex = 0;
-            cbShiftFilterShift.SelectedIndex = 0;
-        }
-        finally
-        {
-            _isSuppressingEvents = false;
-        }
-
-        LoadShiftAssignments();
-        SetStatusMessage("Đã làm mới bộ lọc phân công");
-    }
-
     private void OnShiftAssignmentFilterChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_isSuppressingEvents)
@@ -848,26 +876,6 @@ public partial class AdminWindow : Window
         dpAttendanceTo.SelectedDate = today;
         LoadAttendances();
         SetStatusMessage("Đã lọc chấm công ngày hôm nay");
-    }
-
-    private void OnResetAttendanceFilterClick(object? sender, RoutedEventArgs e)
-    {
-        DateTime today = DateTime.Today;
-        _isSuppressingEvents = true;
-        try
-        {
-            dpAttendanceFrom.SelectedDate = new DateTimeOffset(new DateTime(today.Year, today.Month, 1));
-            dpAttendanceTo.SelectedDate = new DateTimeOffset(today);
-            cbAttendanceEmployee.SelectedIndex = 0;
-            cbAttendanceStatus.SelectedIndex = 0;
-        }
-        finally
-        {
-            _isSuppressingEvents = false;
-        }
-
-        LoadAttendances();
-        SetStatusMessage("Đã làm mới bộ lọc chấm công");
     }
 
     private void OnAttendanceFilterChanged(object? sender, SelectionChangedEventArgs e)
@@ -1155,12 +1163,6 @@ public partial class AdminWindow : Window
     {
         txtCurrentPassword.BringIntoView();
         txtCurrentPassword.Focus();
-    }
-
-    private void OnRefreshAccountInfoClick(object? sender, RoutedEventArgs e)
-    {
-        LoadAdminAccountProfile();
-        SetStatusMessage("Đã làm mới thông tin tài khoản quản lý");
     }
 
     private void OnSaveAccountInfoClick(object? sender, RoutedEventArgs e)

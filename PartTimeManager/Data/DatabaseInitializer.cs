@@ -204,12 +204,12 @@ public static class DatabaseInitializer
     private static void SeedDemoAccounts(SqliteConnection connection)
     {
         string createdAt = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
-        (string Code, string Username, string Password, string FullName, string Gender, string BirthDate, string Phone, string Email)[] demoAccounts =
+        (string Code, string Username, string Password, string FullName, string Gender, string BirthDate, string Phone, string Email, string Address)[] demoAccounts =
         [
-            ("NV002", "demo02", "demo123", "Trần Quốc Bảo", "Nam", "2002-04-18", "0902000002", "bao.demo@example.com"),
-            ("NV003", "demo03", "demo123", "Lê Thu Hà", "Nữ", "2003-09-06", "0902000003", "ha.demo@example.com"),
-            ("NV004", "demo04", "demo123", "Phạm Minh Khoa", "Nam", "2001-12-21", "0902000004", "khoa.demo@example.com"),
-            ("NV005", "demo05", "demo123", "Võ Ngọc Mai", "Nữ", "2002-07-14", "0902000005", "mai.demo@example.com")
+            ("NV002", "demo02", "demo123", "Trần Quốc Bảo", "Nam", "2002-04-18", "0902000002", "bao.demo@example.com", "Hải Châu, Đà Nẵng"),
+            ("NV003", "demo03", "demo123", "Lê Thu Hà", "Nữ", "2003-09-06", "0902000003", "ha.demo@example.com", "Thanh Khê, Đà Nẵng"),
+            ("NV004", "demo04", "demo123", "Phạm Minh Khoa", "Nam", "2001-12-21", "0902000004", "khoa.demo@example.com", "Sơn Trà, Đà Nẵng"),
+            ("NV005", "demo05", "demo123", "Võ Ngọc Mai", "Nữ", "2002-07-14", "0902000005", "mai.demo@example.com", "Ngũ Hành Sơn, Đà Nẵng")
         ];
 
         using SqliteTransaction transaction = connection.BeginTransaction();
@@ -220,10 +220,10 @@ public static class DatabaseInitializer
             insertCmd.CommandText = """
                 INSERT OR IGNORE INTO Accounts (
                     AccountCode, Username, PasswordHash, Role, FullName, Gender,
-                    DateOfBirth, Phone, Email, IsActive, CreatedAt)
+                    DateOfBirth, Phone, Email, Address, IsActive, CreatedAt)
                 VALUES (
                     $code, $username, $passwordHash, 'Employee', $fullName, $gender,
-                    $birthDate, $phone, $email, 1, $createdAt);
+                    $birthDate, $phone, $email, $address, 1, $createdAt);
                 """;
             insertCmd.Parameters.AddWithValue("$code", account.Code);
             insertCmd.Parameters.AddWithValue("$username", account.Username);
@@ -233,8 +233,20 @@ public static class DatabaseInitializer
             insertCmd.Parameters.AddWithValue("$birthDate", account.BirthDate);
             insertCmd.Parameters.AddWithValue("$phone", account.Phone);
             insertCmd.Parameters.AddWithValue("$email", account.Email);
+            insertCmd.Parameters.AddWithValue("$address", account.Address);
             insertCmd.Parameters.AddWithValue("$createdAt", createdAt);
             insertCmd.ExecuteNonQuery();
+
+            using SqliteCommand completeAccountCmd = connection.CreateCommand();
+            completeAccountCmd.Transaction = transaction;
+            completeAccountCmd.CommandText = """
+                UPDATE Accounts
+                SET Address = $address
+                WHERE Username = $username AND (Address IS NULL OR Address = '');
+                """;
+            completeAccountCmd.Parameters.AddWithValue("$address", account.Address);
+            completeAccountCmd.Parameters.AddWithValue("$username", account.Username);
+            completeAccountCmd.ExecuteNonQuery();
         }
 
         transaction.Commit();
@@ -298,10 +310,24 @@ public static class DatabaseInitializer
             using SqliteCommand completeProfileCmd = connection.CreateCommand();
             completeProfileCmd.CommandText = """
                 UPDATE Employees
-                SET Position = $position, HourlyRate = $hourlyRate, StartDate = $startDate
-                WHERE EmployeeCode = $code AND Position = '' AND HourlyRate = 0;
+                SET Gender = COALESCE(NULLIF(Gender, ''),
+                        (SELECT Gender FROM Accounts WHERE Id = Employees.AccountId)),
+                    DateOfBirth = COALESCE(NULLIF(DateOfBirth, ''),
+                        (SELECT DateOfBirth FROM Accounts WHERE Id = Employees.AccountId)),
+                    Phone = COALESCE(NULLIF(Phone, ''),
+                        (SELECT Phone FROM Accounts WHERE Id = Employees.AccountId)),
+                    Email = COALESCE(NULLIF(Email, ''),
+                        (SELECT Email FROM Accounts WHERE Id = Employees.AccountId)),
+                    Address = COALESCE(NULLIF(Address, ''),
+                        (SELECT Address FROM Accounts WHERE Id = Employees.AccountId)),
+                    Position = CASE WHEN Position = '' THEN $position ELSE Position END,
+                    HourlyRate = CASE WHEN HourlyRate = 0 THEN $hourlyRate ELSE HourlyRate END,
+                    StartDate = COALESCE(NULLIF(StartDate, ''), $startDate)
+                WHERE EmployeeCode = $code
+                  AND AccountId = (SELECT Id FROM Accounts WHERE Username = $username);
                 """;
             completeProfileCmd.Parameters.AddWithValue("$code", profile.Code);
+            completeProfileCmd.Parameters.AddWithValue("$username", profile.Username);
             completeProfileCmd.Parameters.AddWithValue("$position", profile.Position);
             completeProfileCmd.Parameters.AddWithValue("$hourlyRate", profile.HourlyRate);
             completeProfileCmd.Parameters.AddWithValue("$startDate", profile.StartDate);

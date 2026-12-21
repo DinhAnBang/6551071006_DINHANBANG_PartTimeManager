@@ -21,6 +21,7 @@ public partial class EmployeeWindow : Window
 
     private EmployeeProfile? _profile;
     private bool _isInitializing = true;
+    private int _currentPageIndex;
 
     public EmployeeWindow() : this(null)
     {
@@ -84,6 +85,7 @@ public partial class EmployeeWindow : Window
 
     private void NavigateToPage(int pageIndex)
     {
+        _currentPageIndex = pageIndex;
         tabMain.SelectedIndex = pageIndex;
 
         navCheckInOut.IsChecked = pageIndex == 0;
@@ -106,6 +108,12 @@ public partial class EmployeeWindow : Window
         };
     }
 
+    private void OnRefreshCurrentPageClick(object? sender, RoutedEventArgs e)
+    {
+        RefreshTabData(_currentPageIndex);
+        SetStatusMessage($"Đã làm mới: {txtPageTitle.Text}.");
+    }
+
     private void OnShowPasswordChanged(object? sender, RoutedEventArgs e)
     {
         char mask = chkShowPassword.IsChecked == true ? '\0' : '*';
@@ -113,6 +121,8 @@ public partial class EmployeeWindow : Window
         txtNewPassword.PasswordChar = mask;
         txtConfirmNewPassword.PasswordChar = mask;
     }
+
+    private void OnCloseWindowClick(object? sender, RoutedEventArgs e) => Close();
 
     private void OnLogoutClick(object? sender, RoutedEventArgs e)
     {
@@ -524,26 +534,6 @@ public partial class EmployeeWindow : Window
         SetStatusMessage($"Đã tải lịch làm việc ({count} ca)");
     }
 
-    private void OnRefreshScheduleClick(object? sender, RoutedEventArgs e)
-    {
-        DateTime today = DateTime.Today;
-        _isInitializing = true;
-        try
-        {
-            dpScheduleFrom.SelectedDate = new DateTimeOffset(today);
-            dpScheduleTo.SelectedDate = new DateTimeOffset(today.AddDays(6));
-            LoadScheduleShiftFilterOptions();
-            cbScheduleShiftFilter.SelectedIndex = 0;
-        }
-        finally
-        {
-            _isInitializing = false;
-        }
-
-        LoadSchedule();
-        SetStatusMessage("Đã làm mới lịch làm việc");
-    }
-
     private void OnScheduleFilterSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_isInitializing)
@@ -615,25 +605,6 @@ public partial class EmployeeWindow : Window
         LoadAttendanceHistory();
         int count = (dgMyAttendance.ItemsSource as IReadOnlyCollection<EmployeeAttendanceItem>)?.Count ?? 0;
         SetStatusMessage($"Đã tải lịch sử chấm công ({count} bản ghi)");
-    }
-
-    private void OnRefreshAttendanceClick(object? sender, RoutedEventArgs e)
-    {
-        DateTime today = DateTime.Today;
-        _isInitializing = true;
-        try
-        {
-            dpAttendanceFrom.SelectedDate = new DateTimeOffset(new DateTime(today.Year, today.Month, 1));
-            dpAttendanceTo.SelectedDate = new DateTimeOffset(today);
-            cbAttendanceStatusFilter.SelectedIndex = 0;
-        }
-        finally
-        {
-            _isInitializing = false;
-        }
-
-        LoadAttendanceHistory();
-        SetStatusMessage("Đã làm mới lịch sử chấm công");
     }
 
     private void OnAttendanceFilterSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -710,12 +681,6 @@ public partial class EmployeeWindow : Window
     #endregion
 
     #region Tab 05: Thông tin cá nhân & Đổi mật khẩu
-
-    private void OnRefreshProfileClick(object? sender, RoutedEventArgs e)
-    {
-        LoadProfileFromDatabase();
-        SetStatusMessage("Đã làm mới thông tin cá nhân từ cơ sở dữ liệu");
-    }
 
     private void OnSaveProfileClick(object? sender, RoutedEventArgs e)
     {

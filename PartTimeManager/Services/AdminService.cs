@@ -278,6 +278,47 @@ public sealed class AdminService
         {
             return new OperationResult(false, "Mã nhân viên không được để trống.");
         }
+        if (employeeCode.Length > 20 || employeeCode.Any(ch => !char.IsLetterOrDigit(ch) && ch is not '-' and not '_'))
+        {
+            return new OperationResult(false, "Mã nhân viên chỉ được gồm chữ, số, dấu gạch ngang hoặc gạch dưới (tối đa 20 ký tự).");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Gender) || request.Gender.Trim() is not ("Nam" or "Nữ" or "Khác"))
+        {
+            return new OperationResult(false, "Vui lòng chọn giới tính.");
+        }
+        if (!request.DateOfBirth.HasValue)
+        {
+            return new OperationResult(false, "Vui lòng chọn ngày sinh.");
+        }
+        if (string.IsNullOrWhiteSpace(request.Phone))
+        {
+            return new OperationResult(false, "Vui lòng nhập số điện thoại.");
+        }
+        if (string.IsNullOrWhiteSpace(request.Email))
+        {
+            return new OperationResult(false, "Vui lòng nhập email.");
+        }
+        if (string.IsNullOrWhiteSpace(request.Address))
+        {
+            return new OperationResult(false, "Vui lòng nhập địa chỉ.");
+        }
+        if (request.Address.Trim().Length > 200)
+        {
+            return new OperationResult(false, "Địa chỉ không được vượt quá 200 ký tự.");
+        }
+        if (!request.StartDate.HasValue)
+        {
+            return new OperationResult(false, "Vui lòng chọn ngày bắt đầu làm việc.");
+        }
+        if (request.StartDate.Value.Date > DateTime.Today)
+        {
+            return new OperationResult(false, "Ngày bắt đầu làm việc không được ở tương lai.");
+        }
+        if (request.DateOfBirth.Value.Date > request.StartDate.Value.Date)
+        {
+            return new OperationResult(false, "Ngày bắt đầu làm việc phải sau ngày sinh.");
+        }
 
         OperationResult contactValidation = ValidationHelper.ValidateContactInfo(
             request.FullName,
@@ -307,6 +348,11 @@ public sealed class AdminService
         if (string.IsNullOrEmpty(username))
         {
             return new OperationResult(false, "Tên đăng nhập không được để trống.");
+        }
+        if (username.Length is < 3 or > 30 ||
+            username.Any(ch => !char.IsLetterOrDigit(ch) && ch is not '.' and not '_' and not '-'))
+        {
+            return new OperationResult(false, "Tên đăng nhập cần dài 3–30 ký tự, chỉ gồm chữ, số, dấu chấm, gạch ngang hoặc gạch dưới.");
         }
 
         bool isNew = request.DbEmployeeId is null;
